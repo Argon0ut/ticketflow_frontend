@@ -1,6 +1,8 @@
 // UI strings. Kazakh and Russian are primary, English is additional (SRS §7).
 // `ru` defines the key set; the other locales must match it. Organizer,
-// support and admin strings live in ./workspace and are merged in below.
+// support and admin strings live in ./workspace, payment strings in ./payments;
+// both are merged in below.
+import { payments } from './payments'
 import { workspace } from './workspace'
 
 const ruBase = {
@@ -89,8 +91,6 @@ const ruBase = {
   'my.findEvents': 'Найти событие',
   'order.number': 'Заказ {id}',
   'order.tickets': 'Билетов: {n}',
-  'order.confirmed': 'Подтверждён',
-  'order.cancelledLabel': 'Отменён',
   'order.youAreGoing': 'Вы идёте!',
   'order.showQr': 'Покажите QR-код на входе или распечатайте билеты. Подтверждение отправлено на {email}.',
   'order.downloadPdf': 'Скачать PDF для печати',
@@ -122,7 +122,6 @@ const ruBase = {
   'error.event_started': 'Событие уже началось, отменить регистрацию нельзя.',
   'error.order_cancelled': 'Заказ уже отменён.',
   'error.ticket_checked_in': 'Билет уже использован на входе, отменить нельзя.',
-  'error.paid_tickets_unavailable': 'Платные билеты пока недоступны.',
   'error.attendees_mismatch': 'Укажите участника для каждого билета.',
   'error.invalid_ticket_type': 'Этот тип билета недоступен.',
   'error.invalid_ticket_types': 'Некоторые типы билетов недоступны.',
@@ -222,8 +221,6 @@ const kkBase: BaseDictionary = {
   'my.findEvents': 'Іс-шара табу',
   'order.number': '{id} тапсырысы',
   'order.tickets': 'Билет: {n}',
-  'order.confirmed': 'Расталды',
-  'order.cancelledLabel': 'Тоқтатылды',
   'order.youAreGoing': 'Сіз барасыз!',
   'order.showQr': 'Кіреберісте QR-кодты көрсетіңіз немесе билеттерді басып шығарыңыз. Растау {email} мекенжайына жіберілді.',
   'order.downloadPdf': 'Басып шығаруға PDF жүктеу',
@@ -255,7 +252,6 @@ const kkBase: BaseDictionary = {
   'error.event_started': 'Іс-шара басталып кетті, тіркелуді болдырмау мүмкін емес.',
   'error.order_cancelled': 'Тапсырыс бұрын болдырылмаған.',
   'error.ticket_checked_in': 'Билет кіреберісте қолданылған, болдырмау мүмкін емес.',
-  'error.paid_tickets_unavailable': 'Ақылы билеттер әзірге қолжетімсіз.',
   'error.attendees_mismatch': 'Әр билетке қатысушыны көрсетіңіз.',
   'error.invalid_ticket_type': 'Бұл билет түрі қолжетімсіз.',
   'error.invalid_ticket_types': 'Кейбір билет түрлері қолжетімсіз.',
@@ -353,8 +349,6 @@ const enBase: BaseDictionary = {
   'my.findEvents': 'Find an event',
   'order.number': 'Order {id}',
   'order.tickets': 'Tickets: {n}',
-  'order.confirmed': 'Confirmed',
-  'order.cancelledLabel': 'Cancelled',
   'order.youAreGoing': 'You are going!',
   'order.showQr': 'Show the QR code at the entrance or print the tickets. A confirmation was sent to {email}.',
   'order.downloadPdf': 'Download PDF to print',
@@ -386,7 +380,6 @@ const enBase: BaseDictionary = {
   'error.event_started': 'The event has started; the registration can no longer be cancelled.',
   'error.order_cancelled': 'The order is already cancelled.',
   'error.ticket_checked_in': 'A ticket was already used at the entrance; it cannot be cancelled.',
-  'error.paid_tickets_unavailable': 'Paid tickets are not available yet.',
   'error.attendees_mismatch': 'Provide an attendee for each ticket.',
   'error.invalid_ticket_type': 'This ticket type is not available.',
   'error.invalid_ticket_types': 'Some ticket types are not available.',
@@ -398,11 +391,11 @@ const enBase: BaseDictionary = {
   'error.promo_not_applicable': 'The promo code does not apply to the selected tickets.',
 }
 
-const ru = { ...ruBase, ...workspace.ru }
+const ru = { ...ruBase, ...workspace.ru, ...payments.ru }
 export type MessageKey = keyof typeof ru
 type Dictionary = Record<MessageKey, string>
-const kk: Dictionary = { ...kkBase, ...workspace.kk }
-const en: Dictionary = { ...enBase, ...workspace.en }
+const kk: Dictionary = { ...kkBase, ...workspace.kk, ...payments.kk }
+const en: Dictionary = { ...enBase, ...workspace.en, ...payments.en }
 
 export const dictionaries = { kk, ru, en }
 export type Locale = keyof typeof dictionaries

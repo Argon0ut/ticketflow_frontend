@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 
-import { api, ApiError, type OrganizerProfile, type OrganizerProfileIn } from '../../api/client'
+import { api, ApiError, type OrganizerProfile, type OrganizerProfileIn, type PayoutAccountIn } from '../../api/client'
 import { useAuth } from '../../auth/context'
 import { TextArea } from '../../components/kit'
 import { Button, Card, ErrorBox, Field, Notice, Spinner } from '../../components/ui'
@@ -72,19 +72,101 @@ export function BecomeOrganizerPage() {
   )
 }
 
+// 404 means "not set up yet", which the forms show as empty.
+const orNull = <T,>(p: Promise<T>) =>
+  p.catch((e: unknown) => (e instanceof ApiError && e.status === 404 ? null : Promise.reject(e)))
+
 export function OrganizerProfilePage() {
   const { t } = useI18n()
-  // 404 means "no profile yet": show an empty form.
-  const { data, error, isLoading, reload } = useLoad(
-    () => api.organizerProfile().catch((e: unknown) => (e instanceof ApiError && e.status === 404 ? null : Promise.reject(e))),
-    'profile',
-  )
+  const { data, error, isLoading, reload } = useLoad(() => orNull(api.organizerProfile()), 'profile')
   if (error) return <ErrorBox error={error} onRetry={reload} />
   if (isLoading) return <Spinner />
   return (
-    <Card className="mx-auto max-w-xl space-y-4">
-      <h1 className="text-2xl font-bold">{t('org.profile.title')}</h1>
-      <ProfileForm initial={data ?? {}} onSaved={async () => reload()} />
+    <div className="mx-auto max-w-xl space-y-5">
+      <Card className="space-y-4">
+        <h1 className="text-2xl font-bold">{t('org.profile.title')}</h1>
+        <ProfileForm initial={data ?? {}} onSaved={async () => reload()} />
+      </Card>
+      <PayoutAccountCard />
+    </div>
+  )
+}
+
+const EMPTY_PAYOUT: PayoutAccountIn = { legal_name: '', tax_id: '', bank_name: '', iban: '' }
+
+// Payout details for paid sales (SRS 4.1). Only masked values come back from
+// the server, so replacing the details means typing them again.
+function PayoutAccountCard() {
+  const { t, dateTime } = useI18n()
+  const { data: account, error, isLoading, reload, setData } = useLoad(() => orNull(api.payoutAccount()), 'payout')
+  const [editing, setEditing] = useState(false)
+  const [form, setForm] = useState(EMPTY_PAYOUT)
+  const [saveError, setSaveError] = useState<unknown>(null)
+  const [busy, setBusy] = useState(false)
+  const set = (k: keyof PayoutAccountIn) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value })
+
+  if (error) return <ErrorBox error={error} onRetry={reload} />
+  if (isLoading) return <Spinner />
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    setBusy(true)
+    setSaveError(null)
+    try {
+      setData(await api.savePayoutAccount(form))
+      setForm(EMPTY_PAYOUT)
+      setEditing(false)
+    } catch (err) {
+      setSaveError(err)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card className="space-y-4">
+      <h2 className="text-lg font-bold">{t('payout.title')}</h2>
+      <p className="text-sm text-slate-600">{t('payout.intro')}</p>
+      {account && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+          <dt className="text-slate-500">{t('payout.legalName')}</dt>
+          <dd>{account.legal_name}</dd>
+          <dt className="text-slate-500">{t('payout.taxId')}</dt>
+          <dd className="font-mono">{account.tax_id_masked}</dd>
+          <dt className="text-slate-500">{t('payout.bank')}</dt>
+          <dd>{account.bank_name}</dd>
+          <dt className="text-slate-500">{t('payout.iban')}</dt>
+          <dd className="font-mono">{account.iban_masked}</dd>
+          {account.verified_at && (
+            <dd className="col-span-2 text-emerald-700">✓ {t('payout.verified', { date: dateTime(account.verified_at, 'Asia/Almaty') })}</dd>
+          )}
+        </dl>
+      )}
+      {account && !editing ? (
+        <Button variant="secondary" onClick={() => setEditing(true)}>
+          {t('payout.replace')}
+        </Button>
+      ) : (
+        <form onSubmit={submit} className="space-y-3">
+          <Field label={t('payout.legalName')} required maxLength={200} value={form.legal_name} onChange={set('legal_name')} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label={t('payout.taxId')} required inputMode="numeric" placeholder="900101300123" value={form.tax_id} onChange={set('tax_id')} />
+            <Field label={t('payout.bank')} required maxLength={200} value={form.bank_name} onChange={set('bank_name')} />
+          </div>
+          <Field label={t('payout.iban')} required placeholder="KZ00 0000 0000 0000 0000" value={form.iban} onChange={set('iban')} />
+          {saveError !== null && <ErrorBox error={saveError} />}
+          <div className="flex gap-2">
+            <Button type="submit" disabled={busy}>
+              {t('payout.save')}
+            </Button>
+            {account && (
+              <Button variant="secondary" onClick={() => setEditing(false)}>
+                {t('common.cancel')}
+              </Button>
+            )}
+          </div>
+        </form>
+      )}
     </Card>
   )
 }

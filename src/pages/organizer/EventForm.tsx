@@ -36,6 +36,7 @@ export function EventForm({
     registration_opens_at: optionalIsoToZoned(initial?.registration_opens_at, tz0),
     registration_closes_at: optionalIsoToZoned(initial?.registration_closes_at, tz0),
     capacity: initial?.capacity?.toString() ?? '',
+    refund_policy: initial?.refund_policy ?? '',
   })
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -60,6 +61,7 @@ export function EventForm({
         registration_opens_at: optionalZonedToIso(form.registration_opens_at, form.timezone),
         registration_closes_at: optionalZonedToIso(form.registration_closes_at, form.timezone),
         capacity: form.capacity ? Number(form.capacity) : null,
+        refund_policy: form.refund_policy,
       })
     } catch (err) {
       setError(err)
@@ -124,6 +126,16 @@ export function EventForm({
           value={form.capacity}
           onChange={set('capacity')}
         />
+      </div>
+      <div>
+        <TextArea
+          label={`${t('org.event.refundPolicy')} (${t('common.optional')})`}
+          rows={3}
+          maxLength={5000}
+          value={form.refund_policy}
+          onChange={set('refund_policy')}
+        />
+        <p className="text-xs text-slate-500">{t('org.event.refundPolicyHint')}</p>
       </div>
       {error !== null && <ErrorBox error={error} />}
       <Button type="submit" disabled={busy}>

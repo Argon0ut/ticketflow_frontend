@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
-import { api, downloadBlob, type Order } from '../../api/client'
-import { Badge, ConfirmAction, Empty, Pager, Select, type Tone } from '../../components/kit'
+import { api, downloadBlob, type Order, type OrderStatus } from '../../api/client'
+import { Badge, ConfirmAction, Empty, OrderStatusBadge, Pager, Select, type Tone } from '../../components/kit'
 import { Button, ErrorBox, Spinner } from '../../components/ui'
 import { useDebounced } from '../../hooks/useDebounced'
 import { useLoad } from '../../hooks/useLoad'
@@ -9,6 +9,7 @@ import { useI18n } from '../../i18n/context'
 import { useManagedEvent } from './eventContext'
 
 const LIMIT = 50
+const ORDER_STATUSES: OrderStatus[] = ['pending_payment', 'confirmed', 'cancelled', 'expired', 'refunded']
 const TICKET_TONE: Record<string, Tone> = { valid: 'success', checked_in: 'info', cancelled: 'danger', refunded: 'danger' }
 
 export function AttendeesTab() {
@@ -142,8 +143,11 @@ export function OrdersTab() {
         </label>
         <Select label={t('org.status')} value={status} onChange={(e) => (setStatus(e.target.value), setOffset(0))}>
           <option value="">{t('org.all')}</option>
-          <option value="confirmed">{t('order.confirmed')}</option>
-          <option value="cancelled">{t('order.cancelledLabel')}</option>
+          {ORDER_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {t(`orderStatus.${s}`)}
+            </option>
+          ))}
         </Select>
       </div>
 
@@ -171,24 +175,45 @@ export function OrdersTab() {
                     <p className="text-xs text-slate-500">
                       {t('order.number', { id: o.id.slice(0, 8) })} · {dateTime(o.created_at, event.timezone)}
                     </p>
+                    {o.payment?.status === 'succeeded' && (
+                      <p className="text-xs text-slate-500">
+                        {t('pay.paid', { amount: money(o.payment.amount, o.payment.currency), reference: o.payment.reference })}
+                      </p>
+                    )}
+                    {o.refund && (
+                      <p className="text-xs text-red-700">
+                        {t('pay.refundedBody', { amount: money(o.refund.amount, o.refund.currency), reference: o.refund.reference })}
+                      </p>
+                    )}
                     {o.cancel_reason && <p className="text-xs text-red-700">{o.cancel_reason}</p>}
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge tone={o.status === 'confirmed' ? 'success' : 'neutral'}>
-                      {o.status === 'confirmed' ? t('order.confirmed') : t('order.cancelledLabel')}
-                    </Badge>
-                    {o.status === 'confirmed' && (
-                      <ConfirmAction
-                        label={t('order.cancel')}
-                        title={t('order.cancel')}
-                        description={t('org.cancelOrderBody')}
-                        reasonLabel={t('org.reason')}
-                        onConfirm={async (reason) => {
-                          replace(await api.cancelEventOrder(event.id, o.id, reason))
-                          reloadEvent()
-                        }}
-                      />
-                    )}
+                    <OrderStatusBadge status={o.status} />
+                    {/* Paid orders are refunded (SRS 4.9); free ones are simply cancelled. */}
+                    {o.status === 'confirmed' &&
+                      (o.total > 0 ? (
+                        <ConfirmAction
+                          label={t('org.refund', { amount: money(o.total, o.currency) })}
+                          title={t('org.refundTitle')}
+                          description={t('org.refundBody')}
+                          reasonLabel={`${t('org.reason')} (${t('common.optional')})`}
+                          onConfirm={async (reason) => {
+                            replace(await api.refundEventOrder(event.id, o.id, reason))
+                            reloadEvent()
+                          }}
+                        />
+                      ) : (
+                        <ConfirmAction
+                          label={t('order.cancel')}
+                          title={t('order.cancel')}
+                          description={t('org.cancelOrderBody')}
+                          reasonLabel={t('org.reason')}
+                          onConfirm={async (reason) => {
+                            replace(await api.cancelEventOrder(event.id, o.id, reason))
+                            reloadEvent()
+                          }}
+                        />
+                      ))}
                   </div>
                 </div>
               </li>

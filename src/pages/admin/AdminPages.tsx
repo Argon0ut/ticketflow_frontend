@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, Outlet } from 'react-router'
 
 import { api, downloadBlob, type AdminEvent, type AdminUser, type AssignableRole, type ReportStatus } from '../../api/client'
-import { Badge, Checkbox, ConfirmAction, Empty, Pager, Select, Stat, Tabs } from '../../components/kit'
+import { Badge, Checkbox, ConfirmAction, Empty, OrderStatusBadge, Pager, Select, Stat, Tabs } from '../../components/kit'
 import { Button, ErrorBox, Spinner } from '../../components/ui'
 import { useDebounced } from '../../hooks/useDebounced'
 import { useLoad } from '../../hooks/useLoad'
@@ -24,7 +24,11 @@ export function AdminLayout() {
           { to: '/admin/events', label: t('nav.events') },
           { to: '/admin/reports', label: t('admin.reports') },
           { to: '/admin/orders', label: t('org.tab.orders') },
+          { to: '/admin/payments', label: t('admin.payments') },
+          { to: '/admin/paid-sales', label: t('admin.paidSales') },
+          { to: '/admin/refunds', label: t('admin.refunds') },
           { to: '/admin/campaigns', label: t('org.tab.campaigns') },
+          { to: '/admin/settings', label: t('admin.settings') },
           { to: '/support', label: t('support.title') },
         ]}
       />
@@ -33,7 +37,7 @@ export function AdminLayout() {
   )
 }
 
-function SearchBox({ onChange }: { onChange: (v: string) => void }) {
+export function SearchBox({ onChange }: { onChange: (v: string) => void }) {
   const { t } = useI18n()
   return (
     <input
@@ -51,7 +55,7 @@ export function AdminOverviewPage() {
   const { data, error, reload } = useLoad(() => api.adminOverview(), 'overview')
   const [exportError, setExportError] = useState<unknown>(null)
 
-  const exportCsv = async (kind: 'events' | 'orders') => {
+  const exportCsv = async (kind: 'events' | 'orders' | 'payments') => {
     setExportError(null)
     try {
       downloadBlob(await api.adminExportBlob(kind), `biletflow-${kind}.csv`)
@@ -76,6 +80,15 @@ export function AdminOverviewPage() {
         <Link to="/support">
           <Stat label={t('admin.escalatedCases')} value={data.escalated_cases} />
         </Link>
+        <Link to="/admin/paid-sales">
+          <Stat label={t('admin.paidSalesActive')} value={data.paid_sales_active} />
+        </Link>
+        <Link to="/admin/payments">
+          <Stat label={t('admin.paymentsFailed')} value={data.payments_failed} />
+        </Link>
+        <Link to="/admin/refunds">
+          <Stat label={t('admin.refunds')} value={data.refunds} />
+        </Link>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={() => exportCsv('events')}>
@@ -83,6 +96,9 @@ export function AdminOverviewPage() {
         </Button>
         <Button variant="secondary" onClick={() => exportCsv('orders')}>
           ⬇ {t('admin.exportOrders')}
+        </Button>
+        <Button variant="secondary" onClick={() => exportCsv('payments')}>
+          ⬇ {t('admin.exportPayments')}
         </Button>
       </div>
       {exportError !== null && <ErrorBox error={exportError} />}
@@ -342,9 +358,7 @@ export function AdminOrdersPage() {
                     {o.buyer_email} · {o.items.map((i) => `${i.ticket_type_name} × ${i.quantity}`).join(', ')} · {dateTime(o.created_at, 'Asia/Almaty')}
                   </p>
                 </div>
-                <Badge tone={o.status === 'confirmed' ? 'success' : 'neutral'}>
-                  {o.status === 'confirmed' ? t('order.confirmed') : t('order.cancelledLabel')}
-                </Badge>
+                <OrderStatusBadge status={o.status} />
               </li>
             ))}
           </ul>

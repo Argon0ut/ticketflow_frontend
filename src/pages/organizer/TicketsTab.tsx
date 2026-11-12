@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 
 import { api, type TicketType, type TicketTypeIn } from '../../api/client'
 import { Badge, Checkbox, Empty, TextArea } from '../../components/kit'
-import { Button, Card, ErrorBox, Field } from '../../components/ui'
+import { Button, Card, ErrorBox, Field, Notice } from '../../components/ui'
 import { useI18n } from '../../i18n/context'
 import { optionalIsoToZoned, optionalZonedToIso } from '../../lib/datetime'
 import { useManagedEvent } from './eventContext'
@@ -10,6 +11,7 @@ import { useManagedEvent } from './eventContext'
 type FormState = {
   name: string
   description: string
+  price: string
   quantity: string
   max_per_order: string
   sales_start_at: string
@@ -21,6 +23,7 @@ function toForm(tt: TicketType | undefined, tz: string): FormState {
   return {
     name: tt?.name ?? '',
     description: tt?.description ?? '',
+    price: tt?.price.toString() ?? '0',
     quantity: tt?.quantity.toString() ?? '100',
     max_per_order: tt?.max_per_order.toString() ?? '10',
     sales_start_at: optionalIsoToZoned(tt?.sales_start_at, tz),
@@ -29,7 +32,7 @@ function toForm(tt: TicketType | undefined, tz: string): FormState {
   }
 }
 
-// The backend MVP has no payments: every ticket type is free (price 0).
+// Price 0 makes a free ticket; paid ones go on sale after paid sales activation.
 function TicketTypeForm({ initial, onSubmit, onCancel }: { initial?: TicketType; onSubmit: (b: TicketTypeIn) => Promise<void>; onCancel?: () => void }) {
   const { t } = useI18n()
   const { event } = useManagedEvent()
@@ -46,7 +49,7 @@ function TicketTypeForm({ initial, onSubmit, onCancel }: { initial?: TicketType;
       await onSubmit({
         name: form.name,
         description: form.description || null,
-        price: 0,
+        price: Number(form.price),
         quantity: Number(form.quantity),
         max_per_order: Number(form.max_per_order),
         sales_start_at: optionalZonedToIso(form.sales_start_at, event.timezone),
@@ -63,8 +66,19 @@ function TicketTypeForm({ initial, onSubmit, onCancel }: { initial?: TicketType;
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-4">
         <Field label={t('org.tt.name')} required value={form.name} onChange={set('name')} />
+        <Field
+          label={t('org.tt.price')}
+          hint={t('org.tt.priceHint')}
+          type="number"
+          min={0}
+          max={10_000_000}
+          step={1}
+          required
+          value={form.price}
+          onChange={set('price')}
+        />
         <Field label={t('org.tt.quantity')} type="number" min={1} required value={form.quantity} onChange={set('quantity')} />
         <Field label={t('org.tt.maxPerOrder')} type="number" min={1} required value={form.max_per_order} onChange={set('max_per_order')} />
       </div>
@@ -74,7 +88,6 @@ function TicketTypeForm({ initial, onSubmit, onCancel }: { initial?: TicketType;
         <Field label={`${t('org.tt.salesEnd')} (${t('common.optional')})`} type="datetime-local" value={form.sales_end_at} onChange={set('sales_end_at')} />
       </div>
       <Checkbox label={t('org.tt.hidden')} checked={form.is_hidden} onChange={(v) => setForm({ ...form, is_hidden: v })} />
-      <p className="text-xs text-slate-500">{t('org.tt.freeOnly')}</p>
       {error !== null && <ErrorBox error={error} />}
       <div className="flex gap-2">
         <Button type="submit" disabled={busy}>
@@ -91,11 +104,12 @@ function TicketTypeForm({ initial, onSubmit, onCancel }: { initial?: TicketType;
 }
 
 export function TicketsTab() {
-  const { t } = useI18n()
+  const { t, money } = useI18n()
   const { event, reload } = useManagedEvent()
   const [editing, setEditing] = useState<string | null>(null)
   const [error, setError] = useState<unknown>(null)
   const editable = event.status !== 'cancelled' && event.phase !== 'completed'
+  const paidWaiting = event.paid_sales_status !== 'active' && event.ticket_types.some((tt) => tt.price > 0)
 
   const remove = async (tt: TicketType) => {
     if (!window.confirm(t('org.tt.deleteConfirm', { name: tt.name }))) return
@@ -111,6 +125,14 @@ export function TicketsTab() {
   return (
     <div className="space-y-5">
       {error !== null && <ErrorBox error={error} />}
+      {paidWaiting && (
+        <Notice tone="warning">
+          {t('org.tt.paidInactive')}{' '}
+          <Link to={`/organizer/events/${event.id}/paid-sales`} className="font-semibold underline">
+            {t('org.tab.paidSales')}
+          </Link>
+        </Notice>
+      )}
       {event.ticket_types.length === 0 ? (
         <Empty>{t('org.tt.none')}</Empty>
       ) : (
@@ -135,6 +157,7 @@ export function TicketsTab() {
                         <p className="font-semibold">
                           {tt.name} {tt.is_hidden && <Badge>{t('org.tt.hiddenBadge')}</Badge>}
                         </p>
+                        <p className="text-sm text-slate-600">{tt.price === 0 ? t('event.free') : money(tt.price, tt.currency)}</p>
                         {tt.description && <p className="text-sm text-slate-600">{tt.description}</p>}
                         <p className="text-xs text-slate-500">{t('event.max', { n: tt.max_per_order })}</p>
                       </div>

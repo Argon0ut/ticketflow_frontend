@@ -49,11 +49,18 @@ export function AnalyticsTab() {
             <Stat label={t('org.percentSold')} value={`${Math.round(data.percentage_sold)}%`} />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {/* Net = gross − discounts − refunds; payout = net − processing fees. */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <Stat label={t('org.revenue.gross')} value={money(data.revenue.gross_sales, data.revenue.currency)} />
             <Stat label={t('event.discount')} value={money(data.revenue.discounts, data.revenue.currency)} />
             <Stat label={t('org.revenue.refunds')} value={money(data.revenue.refunds, data.revenue.currency)} />
-            <Stat label={t('org.revenue.net')} value={money(data.revenue.net_revenue, data.revenue.currency)} sub={t('org.revenue.demo')} />
+            <Stat label={t('org.revenue.net')} value={money(data.revenue.net_revenue, data.revenue.currency)} />
+            <Stat label={t('org.revenue.fees')} value={money(data.revenue.processing_fees, data.revenue.currency)} />
+            <Stat
+              label={t('org.revenue.payout')}
+              value={money(data.revenue.estimated_payout, data.revenue.currency)}
+              sub={t('org.revenue.demo')}
+            />
           </div>
 
           <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-5">

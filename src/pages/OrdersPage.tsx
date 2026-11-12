@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
 
 import { api } from '../api/client'
+import { OrderStatusBadge } from '../components/kit'
 import { ButtonLink, ErrorBox, Spinner } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { useI18n } from '../i18n/context'
 
 export function OrdersPage() {
-  const { t, dateTime } = useI18n()
+  const { t, dateTime, money } = useI18n()
   const { data, error, reload } = useLoad(() => api.myOrders({ limit: 100 }), 'orders')
 
   if (error) return <ErrorBox error={error} onRetry={reload} />
@@ -34,12 +35,14 @@ export function OrdersPage() {
                     <p className="text-sm text-slate-600">
                       {dateTime(o.event.starts_at, o.event.timezone)} · {o.event.venue_name}
                     </p>
-                    <p className="text-sm text-slate-500">{t('order.tickets', { n: o.tickets.length })}</p>
+                    {/* Counted from the order lines: a paid order has no tickets until it is paid. */}
+                    <p className="text-sm text-slate-500">
+                      {t('order.tickets', { n: o.items.reduce((n, i) => n + i.quantity, 0) })}
+                      {o.total > 0 && ` · ${money(o.total, o.currency)}`}
+                    </p>
                   </div>
-                  <span
-                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${o.status === 'confirmed' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}`}
-                  >
-                    {o.status === 'confirmed' ? t('order.confirmed') : t('order.cancelledLabel')}
+                  <span className="shrink-0">
+                    <OrderStatusBadge status={o.status} />
                   </span>
                 </div>
               </Link>

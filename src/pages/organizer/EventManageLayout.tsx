@@ -52,6 +52,7 @@ export function EventManageLayout() {
           <Badge tone={PHASE_TONE[event.phase]}>{t(`phase.${event.phase}`)}</Badge>
           {event.visibility !== 'public' && <Badge>{t(`visibility.${event.visibility}`)}</Badge>}
           {event.is_suspended && <Badge tone="danger">{t('org.suspended')}</Badge>}
+          {event.paid_sales_status === 'suspended' && <Badge tone="danger">{t('admin.paidSales')}: {t('paidStatus.suspended')}</Badge>}
         </div>
         <p className="text-sm text-slate-500">
           {dateTime(event.starts_at, event.timezone)} · {event.venue_name}, {event.venue_city}
@@ -61,6 +62,7 @@ export function EventManageLayout() {
         items={[
           { to: base, label: t('org.tab.overview'), end: true },
           { to: `${base}/tickets`, label: t('org.tab.tickets') },
+          { to: `${base}/paid-sales`, label: t('org.tab.paidSales') },
           { to: `${base}/attendees`, label: t('org.tab.attendees') },
           { to: `${base}/orders`, label: t('org.tab.orders') },
           { to: `${base}/staff`, label: t('org.tab.staff') },

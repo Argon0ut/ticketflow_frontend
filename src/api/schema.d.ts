@@ -196,6 +196,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/payout-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Payout Account */
+        get: operations["get_payout_account_api_v1_me_payout_account_get"];
+        /**
+         * Put Payout Account
+         * @description Register or replace payout details; verification is simulated and immediate.
+         */
+        put: operations["put_payout_account_api_v1_me_payout_account_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events": {
         parameters: {
             query?: never;
@@ -299,7 +320,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create Order */
+        /**
+         * Create Order
+         * @description Free orders are confirmed at once; paid orders hold their tickets awaiting payment.
+         */
         post: operations["create_order_api_v1_events__event_id__orders_post"];
         delete?: never;
         options?: never;
@@ -352,6 +376,26 @@ export interface paths {
         put?: never;
         /** Cancel My Order */
         post: operations["cancel_my_order_api_v1_me_orders__order_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/orders/{order_id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay My Order
+         * @description Simulated card payment: no card details, the outcome is chosen. Declines answer 402.
+         */
+        post: operations["pay_my_order_api_v1_me_orders__order_id__pay_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -743,6 +787,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/organizer/events/{event_id}/orders/{order_id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refund Event Order
+         * @description Full refund of a paid order (simulated); its tickets become invalid.
+         */
+        post: operations["refund_event_order_api_v1_organizer_events__event_id__orders__order_id__refund_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizer/events/{event_id}/attendees": {
         parameters: {
             query?: never;
@@ -771,6 +835,46 @@ export interface paths {
         get: operations["export_attendees_api_v1_organizer_events__event_id__attendees_csv_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizer/events/{event_id}/paid-sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Paid Sales
+         * @description The activation checklist and status for one event (SRS 4.5).
+         */
+        get: operations["paid_sales_api_v1_organizer_events__event_id__paid_sales_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/organizer/events/{event_id}/paid-sales/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate Paid Sales
+         * @description Accept the terms and pay the simulated activation fee. Declines answer 402.
+         */
+        post: operations["activate_paid_sales_api_v1_organizer_events__event_id__paid_sales_activate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1338,6 +1442,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_settings_api_v1_admin_settings_get"];
+        /**
+         * Put Settings
+         * @description Activation fee and processing fee. Changes apply to future activations and payments.
+         */
+        put: operations["put_settings_api_v1_admin_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/activations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Activations
+         * @description Paid-sales activation records (SRS 4.12).
+         */
+        get: operations["list_activations_api_v1_admin_activations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/events/{event_id}/paid-sales/suspend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Suspend Paid Sales
+         * @description Stop paid sales on suspected fraud or a policy violation; free tickets stay available.
+         */
+        post: operations["suspend_paid_sales_api_v1_admin_events__event_id__paid_sales_suspend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/events/{event_id}/paid-sales/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume Paid Sales */
+        post: operations["resume_paid_sales_api_v1_admin_events__event_id__paid_sales_resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Payments
+         * @description All simulated payment attempts; filter by status=failed to monitor failures.
+         */
+        get: operations["list_payments_api_v1_admin_payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Refunds */
+        get: operations["list_refunds_api_v1_admin_refunds_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/exports/payments.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Payments */
+        get: operations["export_payments_api_v1_admin_exports_payments_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1362,6 +1598,32 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActivateIn */
+        ActivateIn: {
+            /** @default approve */
+            outcome?: components["schemas"]["SimulatedOutcome"];
+            /**
+             * Accept Terms
+             * @description The organizer accepts the paid-event terms
+             */
+            accept_terms: boolean;
+        };
+        /**
+         * ActivationChecklist
+         * @description SRS 3.2: the steps that must all be done before paid tickets go on sale.
+         */
+        ActivationChecklist: {
+            /** Paid Ticket Type */
+            paid_ticket_type: boolean;
+            /** Identity Verified */
+            identity_verified: boolean;
+            /** Payout Account */
+            payout_account: boolean;
+            /** Terms Accepted */
+            terms_accepted: boolean;
+            /** Fee Paid */
+            fee_paid: boolean;
+        };
         /** AdminCampaignOut */
         AdminCampaignOut: {
             /**
@@ -1437,6 +1699,122 @@ export interface components {
             registered: number;
             /** Open Reports */
             open_reports: number;
+        };
+        /** AdminPaidSalesOut */
+        AdminPaidSalesOut: {
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            status: components["schemas"]["PaidSalesStatus"];
+            /** Fee Amount */
+            fee_amount: number;
+            /**
+             * Currency
+             * @default KZT
+             */
+            currency?: string;
+            checklist: components["schemas"]["ActivationChecklist"];
+            /** Activated At */
+            activated_at: string | null;
+            /** Suspended At */
+            suspended_at: string | null;
+            /** Suspended Reason */
+            suspended_reason: string | null;
+            fee_payment: components["schemas"]["PaymentOut"] | null;
+            /** Event Title */
+            event_title: string;
+            /** Organizer Email */
+            organizer_email: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** AdminPaymentOut */
+        AdminPaymentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["PaymentKind"];
+            status: components["schemas"]["PaymentStatus"];
+            /** Amount */
+            amount: number;
+            /** Processing Fee */
+            processing_fee: number;
+            /** Currency */
+            currency: string;
+            /** Provider */
+            provider: string;
+            /** Reference */
+            reference: string;
+            /** Failure Reason */
+            failure_reason: string | null;
+            /**
+             * Simulated
+             * @default true
+             */
+            simulated?: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Event Title */
+            event_title: string;
+            /** Order Id */
+            order_id: string | null;
+            /** Payer Email */
+            payer_email: string;
+        };
+        /** AdminRefundOut */
+        AdminRefundOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
+            /** Reference */
+            reference: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Simulated
+             * @default true
+             */
+            simulated?: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Event Title */
+            event_title: string;
+            /** Refunded By */
+            refunded_by: string;
         };
         /** AdminReportOut */
         AdminReportOut: {
@@ -1960,6 +2338,11 @@ export interface components {
             registration_closes_at?: string | null;
             /** Capacity */
             capacity?: number | null;
+            /**
+             * Refund Policy
+             * @default
+             */
+            refund_policy?: string;
         };
         /**
          * EventPhase
@@ -2041,6 +2424,8 @@ export interface components {
             registration_closes_at?: string | null;
             /** Capacity */
             capacity?: number | null;
+            /** Refund Policy */
+            refund_policy?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -2221,10 +2606,39 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Expires At */
+            expires_at: string | null;
+            /** Paid At */
+            paid_at: string | null;
             /** Cancelled At */
             cancelled_at: string | null;
             /** Cancel Reason */
             cancel_reason: string | null;
+            payment: components["schemas"]["OrderPaymentOut"] | null;
+            refund: components["schemas"]["RefundOut"] | null;
+        };
+        /**
+         * OrderPaymentOut
+         * @description What the buyer sees of their payment (the processing fee is the organizer's).
+         */
+        OrderPaymentOut: {
+            status: components["schemas"]["PaymentStatus"];
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
+            /** Reference */
+            reference: string;
+            /**
+             * Simulated
+             * @default true
+             */
+            simulated?: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** OrderPreviewOut */
         OrderPreviewOut: {
@@ -2244,7 +2658,7 @@ export interface components {
          * OrderStatus
          * @enum {string}
          */
-        OrderStatus: "confirmed" | "cancelled";
+        OrderStatus: "pending_payment" | "confirmed" | "cancelled" | "expired" | "refunded";
         /** OrganizerEventOut */
         OrganizerEventOut: {
             /**
@@ -2286,6 +2700,8 @@ export interface components {
             registration_closes_at: string | null;
             /** Capacity */
             capacity: number | null;
+            /** Refund Policy */
+            refund_policy: string;
             /** Url */
             url: string;
             /** Access Key */
@@ -2316,6 +2732,7 @@ export interface components {
             registered: number;
             /** Checked In */
             checked_in: number;
+            paid_sales_status: components["schemas"]["PaidSalesStatus"];
             /** Ticket Types */
             ticket_types: components["schemas"]["TicketTypeOut"][];
         };
@@ -2393,6 +2810,12 @@ export interface components {
             open_reports: number;
             /** Escalated Cases */
             escalated_cases: number;
+            /** Paid Sales Active */
+            paid_sales_active: number;
+            /** Payments Failed */
+            payments_failed: number;
+            /** Refunds */
+            refunds: number;
         };
         /** Page[AdminCampaignOut] */
         Page_AdminCampaignOut_: {
@@ -2409,6 +2832,39 @@ export interface components {
         Page_AdminEventOut_: {
             /** Items */
             items: components["schemas"]["AdminEventOut"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /** Page[AdminPaidSalesOut] */
+        Page_AdminPaidSalesOut_: {
+            /** Items */
+            items: components["schemas"]["AdminPaidSalesOut"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /** Page[AdminPaymentOut] */
+        Page_AdminPaymentOut_: {
+            /** Items */
+            items: components["schemas"]["AdminPaymentOut"][];
+            /** Total */
+            total: number;
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+        };
+        /** Page[AdminRefundOut] */
+        Page_AdminRefundOut_: {
+            /** Items */
+            items: components["schemas"]["AdminRefundOut"][];
             /** Total */
             total: number;
             /** Limit */
@@ -2504,6 +2960,35 @@ export interface components {
             /** Offset */
             offset: number;
         };
+        /** PaidSalesOut */
+        PaidSalesOut: {
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            status: components["schemas"]["PaidSalesStatus"];
+            /** Fee Amount */
+            fee_amount: number;
+            /**
+             * Currency
+             * @default KZT
+             */
+            currency?: string;
+            checklist: components["schemas"]["ActivationChecklist"];
+            /** Activated At */
+            activated_at: string | null;
+            /** Suspended At */
+            suspended_at: string | null;
+            /** Suspended Reason */
+            suspended_reason: string | null;
+            fee_payment: components["schemas"]["PaymentOut"] | null;
+        };
+        /**
+         * PaidSalesStatus
+         * @enum {string}
+         */
+        PaidSalesStatus: "not_activated" | "active" | "suspended";
         /** PasswordResetConfirmIn */
         PasswordResetConfirmIn: {
             /** Token */
@@ -2519,6 +3004,88 @@ export interface components {
              */
             email: string;
         };
+        /**
+         * PaymentKind
+         * @enum {string}
+         */
+        PaymentKind: "order" | "activation_fee";
+        /** PaymentOut */
+        PaymentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["PaymentKind"];
+            status: components["schemas"]["PaymentStatus"];
+            /** Amount */
+            amount: number;
+            /** Processing Fee */
+            processing_fee: number;
+            /** Currency */
+            currency: string;
+            /** Provider */
+            provider: string;
+            /** Reference */
+            reference: string;
+            /** Failure Reason */
+            failure_reason: string | null;
+            /**
+             * Simulated
+             * @default true
+             */
+            simulated?: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * PaymentStatus
+         * @enum {string}
+         */
+        PaymentStatus: "succeeded" | "failed";
+        /** PayoutAccountIn */
+        PayoutAccountIn: {
+            /** Legal Name */
+            legal_name: string;
+            /**
+             * Tax Id
+             * @description IIN or BIN: 12 digits
+             */
+            tax_id: string;
+            /** Bank Name */
+            bank_name: string;
+            /**
+             * Iban
+             * @description Kazakhstan IBAN: KZ + 18 characters
+             */
+            iban: string;
+        };
+        /** PayoutAccountOut */
+        PayoutAccountOut: {
+            /** Legal Name */
+            legal_name: string;
+            /** Tax Id Masked */
+            tax_id_masked: string;
+            /** Bank Name */
+            bank_name: string;
+            /** Iban Masked */
+            iban_masked: string;
+            /** Verified At */
+            verified_at: string | null;
+            /**
+             * Simulated
+             * @default true
+             */
+            simulated?: boolean;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
         /** PersonOut */
         PersonOut: {
             /**
@@ -2528,6 +3095,39 @@ export interface components {
             id: string;
             /** Full Name */
             full_name: string;
+        };
+        /** PlatformSettingsIn */
+        PlatformSettingsIn: {
+            /**
+             * Activation Fee
+             * @description Per event, whole tenge
+             */
+            activation_fee: number;
+            /**
+             * Processing Fee Bps
+             * @description Basis points: 250 = 2.5 %
+             */
+            processing_fee_bps: number;
+        };
+        /** PlatformSettingsOut */
+        PlatformSettingsOut: {
+            /**
+             * Activation Fee
+             * @description Per event, whole tenge
+             */
+            activation_fee: number;
+            /**
+             * Processing Fee Bps
+             * @description Basis points: 250 = 2.5 %
+             */
+            processing_fee_bps: number;
+            /**
+             * Currency
+             * @default KZT
+             */
+            currency?: string;
+            /** Updated At */
+            updated_at: string | null;
         };
         /**
          * PromoOut
@@ -2585,11 +3185,15 @@ export interface components {
             registration_closes_at: string | null;
             /** Capacity */
             capacity: number | null;
+            /** Refund Policy */
+            refund_policy: string;
             /** Url */
             url: string;
             organizer: components["schemas"]["OrganizerSummary"];
             /** On Sale */
             on_sale: boolean;
+            /** Paid Sales Open */
+            paid_sales_open: boolean;
             /** Ticket Types */
             ticket_types: components["schemas"]["PublicTicketTypeOut"][];
         };
@@ -2625,6 +3229,42 @@ export interface components {
         RefreshIn: {
             /** Refresh Token */
             refresh_token: string;
+        };
+        /** RefundIn */
+        RefundIn: {
+            /** Reason */
+            reason?: string | null;
+        };
+        /** RefundOut */
+        RefundOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
+            /** Reference */
+            reference: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Simulated
+             * @default true
+             */
+            simulated?: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -2684,7 +3324,10 @@ export interface components {
         ReportUpdate: {
             status: components["schemas"]["ReportStatus"];
         };
-        /** Revenue */
+        /**
+         * Revenue
+         * @description Sales of confirmed and later-refunded orders (SRS 4.6). All payments are simulated.
+         */
         Revenue: {
             /**
              * Currency
@@ -2699,6 +3342,15 @@ export interface components {
             refunds: number;
             /** Net Revenue */
             net_revenue: number;
+            /** Processing Fees */
+            processing_fees: number;
+            /** Estimated Payout */
+            estimated_payout: number;
+            /**
+             * Simulated
+             * @default true
+             */
+            simulated?: boolean;
         };
         /** RolesIn */
         RolesIn: {
@@ -2763,6 +3415,19 @@ export interface components {
              */
             expires_at: string;
             user: components["schemas"]["UserOut"];
+        };
+        /**
+         * SimulatedOutcome
+         * @enum {string}
+         */
+        SimulatedOutcome: "approve" | "decline";
+        /**
+         * SimulatedPaymentIn
+         * @description Outcome of the simulated card payment; no card details are ever sent.
+         */
+        SimulatedPaymentIn: {
+            /** @default approve */
+            outcome?: components["schemas"]["SimulatedOutcome"];
         };
         /** StaffAssignmentIn */
         StaffAssignmentIn: {
@@ -2842,6 +3507,11 @@ export interface components {
         };
         /** SuspendIn */
         SuspendIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** SuspendPaidSalesIn */
+        SuspendPaidSalesIn: {
             /** Reason */
             reason: string;
         };
@@ -3435,6 +4105,59 @@ export interface operations {
             };
         };
     };
+    get_payout_account_api_v1_me_payout_account_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutAccountOut"];
+                };
+            };
+        };
+    };
+    put_payout_account_api_v1_me_payout_account_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutAccountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutAccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_events_api_v1_events_get: {
         parameters: {
             query?: {
@@ -3722,6 +4445,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CancelOrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_my_order_api_v1_me_orders__order_id__pay_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulatedPaymentIn"];
             };
         };
         responses: {
@@ -4733,6 +5491,42 @@ export interface operations {
             };
         };
     };
+    refund_event_order_api_v1_organizer_events__event_id__orders__order_id__refund_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefundIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     event_attendees_api_v1_organizer_events__event_id__attendees_get: {
         parameters: {
             query?: {
@@ -4788,6 +5582,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    paid_sales_api_v1_organizer_events__event_id__paid_sales_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaidSalesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_paid_sales_api_v1_organizer_events__event_id__paid_sales_activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaidSalesOut"];
                 };
             };
             /** @description Validation Error */
@@ -5838,6 +6698,245 @@ export interface operations {
         };
     };
     export_orders_api_v1_admin_exports_orders_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_settings_api_v1_admin_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSettingsOut"];
+                };
+            };
+        };
+    };
+    put_settings_api_v1_admin_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlatformSettingsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSettingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_activations_api_v1_admin_activations_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["PaidSalesStatus"] | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminPaidSalesOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suspend_paid_sales_api_v1_admin_events__event_id__paid_sales_suspend_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuspendPaidSalesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaidSalesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_paid_sales_api_v1_admin_events__event_id__paid_sales_resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaidSalesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_payments_api_v1_admin_payments_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                status?: components["schemas"]["PaymentStatus"] | null;
+                kind?: components["schemas"]["PaymentKind"] | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminPaymentOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_refunds_api_v1_admin_refunds_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_AdminRefundOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_payments_api_v1_admin_exports_payments_csv_get: {
         parameters: {
             query?: never;
             header?: never;

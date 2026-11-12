@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { NavLink } from 'react-router'
 
+import type { OrderStatus } from '../api/client'
 import { useI18n } from '../i18n/context'
 import { Button } from './ui'
 
@@ -18,6 +19,19 @@ const TONES: Record<Tone, string> = {
 
 export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONES[tone]}`}>{children}</span>
+}
+
+const ORDER_TONE: Record<OrderStatus, Tone> = {
+  pending_payment: 'warning',
+  confirmed: 'success',
+  cancelled: 'neutral',
+  expired: 'neutral',
+  refunded: 'danger',
+}
+
+export function OrderStatusBadge({ status }: { status: OrderStatus }) {
+  const { t } = useI18n()
+  return <Badge tone={ORDER_TONE[status]}>{t(`orderStatus.${status}`)}</Badge>
 }
 
 export function Tabs({ items }: { items: { to: string; label: string; end?: boolean }[] }) {

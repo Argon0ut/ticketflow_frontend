@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 
-import { api, downloadBlob, type Order } from '../api/client'
-import { Button, ButtonLink, ErrorBox, Notice, Spinner } from '../components/ui'
+import { api, downloadBlob, type Order, type SimulatedOutcome } from '../api/client'
+import { Button, ButtonLink, Card, ErrorBox, Notice, Spinner } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { useI18n } from '../i18n/context'
 
@@ -19,8 +19,11 @@ export function OrderPage() {
   if (error && !order) return <ErrorBox error={error} onRetry={reload} />
   if (!order) return <Spinner />
 
-  const confirmed = order.status === 'confirmed'
-  const canCancel = confirmed && order.event.phase === 'upcoming'
+  const { status } = order
+  const confirmed = status === 'confirmed'
+  const paid = order.total > 0
+  // Free registrations are cancelled by the attendee; paid ones are refunded by the organizer.
+  const canCancel = confirmed && !paid && order.event.phase === 'upcoming'
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true)
@@ -37,30 +40,48 @@ export function OrderPage() {
   const downloadPdf = () =>
     run(async () => downloadBlob(await api.orderPdfBlob(order.id), `biletflow-${order.id.slice(0, 8)}.pdf`))
 
-  const cancel = () => {
-    if (!window.confirm(t('order.cancelConfirm'))) return
+  const cancel = (question: string) => {
+    if (!window.confirm(question)) return
     run(async () => setData(await api.cancelOrder(order.id)))
   }
 
+  const heading = confirmed ? t('order.youAreGoing') : status === 'pending_payment' ? t('pay.title') : order.event.title
+
   return (
     <section className="mx-auto max-w-3xl space-y-6">
-      <div>
+      <div className="space-y-2">
         <p className="text-sm text-slate-500">{t('order.number', { id: order.id.slice(0, 8) })}</p>
-        <h1 className="text-3xl font-bold">{confirmed ? t('order.youAreGoing') : order.event.title}</h1>
-        {confirmed ? (
-          <p className="mt-2 text-slate-700">{t('order.showQr', { email: order.buyer_email })}</p>
-        ) : (
-          <Notice tone="warning">{t('order.cancelledBody')}</Notice>
+        <h1 className="text-3xl font-bold">{heading}</h1>
+        {confirmed && <p className="text-slate-700">{t('order.showQr', { email: order.buyer_email })}</p>}
+        {status === 'cancelled' && (
+          <Notice tone="warning">{paid && !order.paid_at ? t('pay.abandonedBody') : t('order.cancelledBody')}</Notice>
         )}
-        {order.total > 0 && (
-          <p className="mt-1 text-sm text-slate-500">
-            {t('event.total')}: {money(order.total, order.currency)}
+        {status === 'expired' && <Notice tone="warning">{t('pay.expiredBody')}</Notice>}
+        {status === 'refunded' && order.refund && (
+          <Notice tone="warning">
+            {t('pay.refundedBody', { amount: money(order.refund.amount, order.refund.currency), reference: order.refund.reference })}
+          </Notice>
+        )}
+        <OrderLines order={order} />
+        {confirmed && order.payment?.status === 'succeeded' && (
+          <p className="text-sm text-slate-500">
+            {t('pay.paid', { amount: money(order.payment.amount, order.payment.currency), reference: order.payment.reference })}
           </p>
         )}
       </div>
 
+      {status === 'pending_payment' && (
+        <PaymentPanel order={order} busy={busy} onPay={(outcome) => run(async () => setData(await api.payOrder(order.id, outcome)))} />
+      )}
+
       {actionError !== null && <ErrorBox error={actionError} />}
       <div className="flex flex-wrap gap-3">
+        {status === 'pending_payment' && (
+          <Button variant="danger" onClick={() => cancel(t('pay.abandonConfirm'))} disabled={busy}>
+            {t('pay.abandon')}
+          </Button>
+        )}
+        {status === 'expired' && <ButtonLink to={`/events/${order.event.id}`}>{t('pay.backToEvent')}</ButtonLink>}
         <ButtonLink variant="secondary" to={`/support/new?event_id=${order.event.id}&order_id=${order.id}`}>
           {t('support.askAboutOrder')}
         </ButtonLink>
@@ -71,12 +92,13 @@ export function OrderPage() {
             ⬇ {t('order.downloadPdf')}
           </Button>
           {canCancel && (
-            <Button variant="danger" onClick={cancel} disabled={busy}>
+            <Button variant="danger" onClick={() => cancel(t('order.cancelConfirm'))} disabled={busy}>
               {t('order.cancel')}
             </Button>
           )}
         </div>
       )}
+      {confirmed && paid && <p className="text-sm text-slate-500">{t('pay.refundHint')}</p>}
 
       <ul className="grid gap-5 md:grid-cols-2">
         {order.tickets.map((ticket) => (
@@ -84,6 +106,69 @@ export function OrderPage() {
         ))}
       </ul>
     </section>
+  )
+}
+
+function OrderLines({ order }: { order: Order }) {
+  const { t, money } = useI18n()
+  if (order.total === 0) return null
+  return (
+    <dl className="space-y-1 text-sm">
+      {order.items.map((i) => (
+        <div key={i.ticket_type_id} className="flex justify-between gap-4">
+          <dt className="text-slate-600">
+            {i.ticket_type_name} × {i.quantity}
+          </dt>
+          <dd className="tabular-nums">{money(i.line_total, order.currency)}</dd>
+        </div>
+      ))}
+      {order.discount_total > 0 && (
+        <div className="flex justify-between gap-4 text-emerald-700">
+          <dt>{t('event.discount')}</dt>
+          <dd className="tabular-nums">−{money(order.discount_total, order.currency)}</dd>
+        </div>
+      )}
+      <div className="flex justify-between gap-4 font-bold">
+        <dt>{t('event.total')}</dt>
+        <dd className="tabular-nums">{money(order.total, order.currency)}</dd>
+      </div>
+    </dl>
+  )
+}
+
+/** Seconds until `until`, ticking once a second. */
+function useSecondsLeft(until: string | null) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return until ? Math.max(0, Math.ceil((Date.parse(until) - now) / 1000)) : 0
+}
+
+// Simulated checkout (SRS 4.6): the buyer picks the provider's answer. The
+// tickets stay held until `expires_at`; after that the server reports the
+// order as expired and the page's polling picks that up.
+function PaymentPanel({ order, busy, onPay }: { order: Order; busy: boolean; onPay: (outcome: SimulatedOutcome) => void }) {
+  const { t, money } = useI18n()
+  const left = useSecondsLeft(order.expires_at)
+  const amount = money(order.total, order.currency)
+
+  return (
+    <Card className="space-y-4">
+      <p className="text-slate-700" aria-live="polite">
+        {t('pay.holdFor', { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` })}
+      </p>
+      <Notice>{t('pay.demo')}</Notice>
+      <div className="flex flex-wrap gap-3">
+        <Button disabled={busy || left === 0} onClick={() => onPay('approve')}>
+          {t('pay.approve', { amount })}
+        </Button>
+        <Button variant="secondary" disabled={busy || left === 0} onClick={() => onPay('decline')}>
+          {t('pay.decline')}
+        </Button>
+      </div>
+    </Card>
   )
 }
 

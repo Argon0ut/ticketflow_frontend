@@ -118,6 +118,9 @@ function EventView({
   const shownPreview = count > 0 && signedIn ? preview : null
   const types = event.ticket_types
   const closed = !event.on_sale || event.phase === 'cancelled'
+  const paidNotOpen = !closed && !event.paid_sales_open && types.some((tt) => tt.price > 0)
+  // Paid orders go through the (simulated) payment step on the order page.
+  const needsPayment = (shownPreview?.total ?? 0) > 0
 
   return (
     <article className="grid gap-8 lg:grid-cols-[1fr_380px]">
@@ -145,6 +148,12 @@ function EventView({
           <li className="text-sm text-slate-500">{t('event.organizer', { name: event.organizer.display_name })}</li>
         </ul>
         <p className="mt-6 whitespace-pre-line leading-relaxed text-slate-700">{event.description}</p>
+        {event.refund_policy && (
+          <section className="mt-6">
+            <h2 className="font-bold">{t('event.refundPolicy')}</h2>
+            <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{event.refund_policy}</p>
+          </section>
+        )}
         {user && (
           <div className="mt-6 flex flex-wrap gap-2">
             <ButtonLink
@@ -181,6 +190,7 @@ function EventView({
         ) : (
           closed && <Notice tone="warning">{t('event.closed')}</Notice>
         )}
+        {paidNotOpen && <Notice>{t('event.paidNotOpen')}</Notice>}
 
         <ul className="space-y-3">
           {types.map((tt) => {
@@ -276,8 +286,19 @@ function EventView({
 
         {submitError !== null && <ErrorBox error={submitError} />}
         <Button className="w-full" disabled={closed || count === 0 || submitting} onClick={submit}>
-          {count === 0 ? t('event.pickTickets') : user ? t('event.register') : t('event.loginToRegister')}
+          {count === 0
+            ? t('event.pickTickets')
+            : !user
+              ? t('event.loginToRegister')
+              : needsPayment
+                ? t('event.checkout')
+                : t('event.register')}
         </Button>
+        {needsPayment && (
+          <p className="text-xs text-slate-500">
+            {t('event.holdNote')} {t('pay.demo')}
+          </p>
+        )}
       </Card>
     </article>
   )

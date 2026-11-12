@@ -13,6 +13,7 @@ export type Promo = S['PromoOut']
 export type OrderIn = S['OrderIn']
 export type OrderPreview = S['OrderPreviewOut']
 export type Order = S['OrderOut']
+export type OrderStatus = S['OrderStatus']
 export type AttendeeTicket = S['AttendeeTicketOut']
 export type Page<T> = { items: T[]; total: number; limit: number; offset: number }
 export type EventPhase = S['EventPhase']
@@ -50,6 +51,19 @@ export type AdminCampaign = S['AdminCampaignOut']
 export type ReportStatus = S['ReportStatus']
 export type AssignableRole = S['RolesIn']['roles'][number]
 export type Locale = S['Locale']
+// Simulated payments (SRS 4.5, 4.6, 4.9): no real money moves.
+export type SimulatedOutcome = S['SimulatedOutcome']
+export type PaidSales = S['PaidSalesOut']
+export type PaidSalesStatus = S['PaidSalesStatus']
+export type PayoutAccount = S['PayoutAccountOut']
+export type PayoutAccountIn = S['PayoutAccountIn']
+export type PlatformSettings = S['PlatformSettingsOut']
+export type PlatformSettingsIn = S['PlatformSettingsIn']
+export type PaymentKind = S['PaymentKind']
+export type PaymentStatus = S['PaymentStatus']
+export type AdminPaidSales = S['AdminPaidSalesOut']
+export type AdminPayment = S['AdminPaymentOut']
+export type AdminRefund = S['AdminRefundOut']
 
 // Production builds can talk to another origin; development uses the Vite proxy.
 const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
@@ -189,6 +203,7 @@ export const api = {
   myOrder: (id: string) => request<Order>('GET', `/me/orders/${enc(id)}`),
   cancelOrder: (id: string, reason?: string) =>
     request<Order>('POST', `/me/orders/${enc(id)}/cancel`, { reason: reason || null }),
+  payOrder: (id: string, outcome: SimulatedOutcome) => request<Order>('POST', `/me/orders/${enc(id)}/pay`, { outcome }),
   myTickets: (p: { upcoming?: boolean; limit?: number; offset?: number } = {}) =>
     request<Page<AttendeeTicket>>('GET', `/me/tickets${query(p)}`),
 
@@ -198,6 +213,8 @@ export const api = {
   // Organizer
   organizerProfile: () => request<OrganizerProfile>('GET', '/me/organizer-profile'),
   saveOrganizerProfile: (body: OrganizerProfileIn) => request<OrganizerProfile>('PUT', '/me/organizer-profile', body),
+  payoutAccount: () => request<PayoutAccount>('GET', '/me/payout-account'),
+  savePayoutAccount: (body: PayoutAccountIn) => request<PayoutAccount>('PUT', '/me/payout-account', body),
   organizerDashboard: () => request<Dashboard>('GET', '/organizer/dashboard'),
   organizerEvents: (p: { phase?: EventPhase; past?: boolean; q?: string; limit?: number; offset?: number }) =>
     request<Page<EventSummary>>('GET', `/organizer/events${query(p)}`),
@@ -228,6 +245,11 @@ export const api = {
     request<Page<Order>>('GET', `/organizer/events/${enc(eventId)}/orders${query(p)}`),
   cancelEventOrder: (eventId: string, orderId: string, reason: string) =>
     request<Order>('POST', `/organizer/events/${enc(eventId)}/orders/${enc(orderId)}/cancel`, { reason: reason || null }),
+  refundEventOrder: (eventId: string, orderId: string, reason: string) =>
+    request<Order>('POST', `/organizer/events/${enc(eventId)}/orders/${enc(orderId)}/refund`, { reason: reason || null }),
+  paidSales: (eventId: string) => request<PaidSales>('GET', `/organizer/events/${enc(eventId)}/paid-sales`),
+  activatePaidSales: (eventId: string, outcome: SimulatedOutcome) =>
+    request<PaidSales>('POST', `/organizer/events/${enc(eventId)}/paid-sales/activate`, { accept_terms: true, outcome }),
   staff: (eventId: string) => request<StaffAssignment[]>('GET', `/organizer/events/${enc(eventId)}/staff`),
   addStaff: (eventId: string, email: string, canUndo: boolean) =>
     request<StaffAssignment>('POST', `/organizer/events/${enc(eventId)}/staff`, { email, can_undo_check_in: canUndo }),
@@ -279,7 +301,17 @@ export const api = {
     request<Page<Order>>('GET', `/admin/orders${query(p)}`),
   adminCampaigns: (p: { q?: string; limit?: number; offset?: number }) =>
     request<Page<AdminCampaign>>('GET', `/admin/campaigns${query(p)}`),
-  adminExportBlob: async (kind: 'events' | 'orders') => (await raw('GET', `/admin/exports/${kind}.csv`)).blob(),
+  adminSettings: () => request<PlatformSettings>('GET', '/admin/settings'),
+  saveAdminSettings: (body: PlatformSettingsIn) => request<PlatformSettings>('PUT', '/admin/settings', body),
+  adminActivations: (p: { status?: PaidSalesStatus; limit?: number; offset?: number }) =>
+    request<Page<AdminPaidSales>>('GET', `/admin/activations${query(p)}`),
+  suspendPaidSales: (eventId: string, reason: string) =>
+    request<PaidSales>('POST', `/admin/events/${enc(eventId)}/paid-sales/suspend`, { reason }),
+  resumePaidSales: (eventId: string) => request<PaidSales>('POST', `/admin/events/${enc(eventId)}/paid-sales/resume`),
+  adminPayments: (p: { q?: string; status?: PaymentStatus; kind?: PaymentKind; limit?: number; offset?: number }) =>
+    request<Page<AdminPayment>>('GET', `/admin/payments${query(p)}`),
+  adminRefunds: (p: { limit?: number; offset?: number }) => request<Page<AdminRefund>>('GET', `/admin/refunds${query(p)}`),
+  adminExportBlob: async (kind: 'events' | 'orders' | 'payments') => (await raw('GET', `/admin/exports/${kind}.csv`)).blob(),
 
   // Authenticated files: fetched with the bearer token, then shown or saved locally.
   ticketQrBlob: async (ticketId: string) => (await raw('GET', `/me/tickets/${enc(ticketId)}/qr.svg`)).blob(),

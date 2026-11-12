@@ -17,6 +17,7 @@ import {
   AdminReportsPage,
   AdminUsersPage,
 } from './pages/admin/AdminPages'
+import { AdminPaidSalesPage, AdminPaymentsPage, AdminRefundsPage, AdminSettingsPage } from './pages/admin/AdminPaymentPages'
 import { NotificationsPage } from './pages/NotificationsPage'
 import { AnalyticsTab } from './pages/organizer/AnalyticsTab'
 import { AttendeesTab, OrdersTab } from './pages/organizer/AttendeesTab'
@@ -26,6 +27,7 @@ import { EventSupportTab } from './pages/organizer/EventSupportTab'
 import { HistoryTab } from './pages/organizer/HistoryTab'
 import { OrganizerHomePage } from './pages/organizer/OrganizerHomePage'
 import { OverviewTab } from './pages/organizer/OverviewTab'
+import { PaidSalesTab } from './pages/organizer/PaidSalesTab'
 import { OrganizerProfilePage } from './pages/organizer/ProfilePage'
 import { StaffTab } from './pages/organizer/StaffTab'
 import { TicketsTab } from './pages/organizer/TicketsTab'
@@ -74,6 +76,7 @@ createRoot(document.getElementById('root')!).render(
                   <Route path="events/:eventId" element={<EventManageLayout />}>
                     <Route index element={<OverviewTab />} />
                     <Route path="tickets" element={<TicketsTab />} />
+                    <Route path="paid-sales" element={<PaidSalesTab />} />
                     <Route path="attendees" element={<AttendeesTab />} />
                     <Route path="orders" element={<OrdersTab />} />
                     <Route path="staff" element={<StaffTab />} />
@@ -91,7 +94,11 @@ createRoot(document.getElementById('root')!).render(
                     <Route path="events" element={<AdminEventsPage />} />
                     <Route path="reports" element={<AdminReportsPage />} />
                     <Route path="orders" element={<AdminOrdersPage />} />
+                    <Route path="payments" element={<AdminPaymentsPage />} />
+                    <Route path="paid-sales" element={<AdminPaidSalesPage />} />
+                    <Route path="refunds" element={<AdminRefundsPage />} />
                     <Route path="campaigns" element={<AdminCampaignsPage />} />
+                    <Route path="settings" element={<AdminSettingsPage />} />
                   </Route>
                 </Route>
               </Route>
