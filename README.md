@@ -30,6 +30,20 @@ Demo accounts from the backend seed (password `password123`): `attendee@biletflo
 `organizer@biletflow.kz`, `staff@biletflow.kz`, `admin@biletflow.kz`. Locally, all emails land in
 Mailpit at http://localhost:8025.
 
+## Docker (demo deployment)
+
+The image builds the site and serves it with nginx, which proxies `/api` to the backend, so the
+browser talks to a single origin. Start the backend stack with `docker compose up -d` in
+`ticketflow_backend` first, then join its network (the default upstream is its `api` service):
+
+```bash
+docker build -t biletflow-web .
+docker run --rm -p 3000:80 --network biletflow_default biletflow-web
+```
+
+Open http://localhost:3000. For a backend running elsewhere, pass
+`-e API_UPSTREAM=http://<host>:<port>` instead of `--network`.
+
 ## Scripts
 
 ```bash
