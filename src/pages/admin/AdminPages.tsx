@@ -3,7 +3,7 @@ import { Link, Outlet } from 'react-router'
 
 import { api, downloadBlob, type AdminEvent, type AdminUser, type AssignableRole, type ReportStatus } from '../../api/client'
 import { Badge, Checkbox, ConfirmAction, ConfirmDialog, Empty, OrderStatusBadge, Pager, Select, Stat, Tabs } from '../../components/kit'
-import { Button, ErrorBox, Spinner } from '../../components/ui'
+import { Button, ErrorBox, PageTitle, Spinner } from '../../components/ui'
 import { useAuth } from '../../auth/context'
 import { useDebounced } from '../../hooks/useDebounced'
 import { useLoad } from '../../hooks/useLoad'
@@ -17,6 +17,7 @@ export function AdminLayout() {
   const { t } = useI18n()
   return (
     <section className="space-y-5">
+      <PageTitle title={t('admin.title')} />
       <h1 className="text-2xl font-bold">{t('admin.title')}</h1>
       <Tabs
         items={[
@@ -46,7 +47,7 @@ export function SearchBox({ onChange }: { onChange: (v: string) => void }) {
       placeholder={t('org.search')}
       aria-label={t('org.search')}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-indigo-500 focus:outline-none sm:max-w-sm"
+      className="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none sm:max-w-sm"
     />
   )
 }

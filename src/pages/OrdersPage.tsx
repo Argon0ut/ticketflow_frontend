@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 
 import { api } from '../api/client'
 import { OrderStatusBadge } from '../components/kit'
-import { ButtonLink, ErrorBox, Spinner } from '../components/ui'
+import { ButtonLink, ErrorBox, PageTitle, Spinner } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { useI18n } from '../i18n/context'
 
@@ -15,6 +15,7 @@ export function OrdersPage() {
 
   return (
     <section className="mx-auto max-w-2xl space-y-5">
+      <PageTitle title={t('my.title')} />
       <h1 className="text-2xl font-bold">{t('my.title')}</h1>
       {data.items.length === 0 ? (
         <div className="space-y-4">

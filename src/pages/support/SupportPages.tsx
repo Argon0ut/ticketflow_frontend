@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { api, type CaseKind, type CaseStatus, type SupportCase } from '../../api/client'
 import { useAuth } from '../../auth/context'
 import { Badge, Empty, Pager, Select, TextArea } from '../../components/kit'
-import { Button, ButtonLink, Card, ErrorBox, Field, Notice, Spinner } from '../../components/ui'
+import { Button, ButtonLink, Card, ErrorBox, Field, Notice, PageTitle, Spinner } from '../../components/ui'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n/context'
 import { ATTENDEE_CATEGORIES, CASE_STATUSES, ORGANIZER_CATEGORIES, STATUS_TONE } from './supportLabels'
@@ -51,6 +51,7 @@ export function SupportListPage() {
   return (
     <section className="mx-auto max-w-3xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageTitle title={t('support.title')} />
         <h1 className="text-2xl font-bold">{t('support.title')}</h1>
         <ButtonLink to="/support/new">+ {t('support.new')}</ButtonLink>
       </div>
@@ -143,6 +144,7 @@ export function NewCasePage() {
 
   return (
     <Card className="mx-auto max-w-xl space-y-4">
+      <PageTitle title={t('support.new')} />
       <h1 className="text-2xl font-bold">{t('support.new')}</h1>
       {hasContext && <Notice>{t('support.contextAttached')}</Notice>}
       {!hasContext && kind === 'attendee' && <Notice>{t('support.needContext')}</Notice>}

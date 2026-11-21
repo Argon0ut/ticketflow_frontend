@@ -3,13 +3,14 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 
 import { api } from '../api/client'
 import { useAuth } from '../auth/context'
-import { Button, ButtonLink, Card, ErrorBox, Field, Notice, Spinner } from '../components/ui'
+import { Button, ButtonLink, Card, ErrorBox, Field, Notice, PageTitle, Spinner } from '../components/ui'
 import { useI18n } from '../i18n/context'
 import { safeNext } from '../lib/links'
 
 function AuthCard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Card className="mx-auto max-w-md space-y-4">
+      <PageTitle title={title} />
       <h1 className="text-2xl font-bold">{title}</h1>
       {children}
     </Card>

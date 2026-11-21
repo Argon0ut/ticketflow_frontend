@@ -15,6 +15,10 @@ const ruBase = {
   'common.loading': 'Загрузка…',
   'common.retry': 'Повторить',
   'common.optional': 'необязательно',
+  'common.sections': 'Разделы',
+  'common.language': 'Язык',
+  'common.prevPage': 'Предыдущая страница',
+  'common.nextPage': 'Следующая страница',
   'notFound.title': 'Страница не найдена',
   'notFound.back': 'На главную',
 
@@ -145,6 +149,10 @@ const kkBase: BaseDictionary = {
   'common.loading': 'Жүктелуде…',
   'common.retry': 'Қайталау',
   'common.optional': 'міндетті емес',
+  'common.sections': 'Бөлімдер',
+  'common.language': 'Тіл',
+  'common.prevPage': 'Алдыңғы бет',
+  'common.nextPage': 'Келесі бет',
   'notFound.title': 'Бет табылмады',
   'notFound.back': 'Басты бетке',
 
@@ -273,6 +281,10 @@ const enBase: BaseDictionary = {
   'common.loading': 'Loading…',
   'common.retry': 'Retry',
   'common.optional': 'optional',
+  'common.sections': 'Sections',
+  'common.language': 'Language',
+  'common.prevPage': 'Previous page',
+  'common.nextPage': 'Next page',
   'notFound.title': 'Page not found',
   'notFound.back': 'Go home',
 

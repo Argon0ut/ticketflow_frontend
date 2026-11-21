@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { api, ApiError, type OrderIn, type OrderPreview, type Promo, type PublicEvent } from '../api/client'
 import { useAuth } from '../auth/context'
 import { ConfirmAction } from '../components/kit'
-import { Button, ButtonLink, Card, ErrorBox, Notice, Spinner } from '../components/ui'
+import { Button, ButtonLink, Card, ErrorBox, Notice, PageTitle, Spinner } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { useI18n } from '../i18n/context'
 
@@ -150,6 +150,7 @@ function EventView({
         <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-indigo-600">
           {t(`category.${event.category}`)}
         </p>
+        <PageTitle title={event.title} />
         <h1 className="mt-1 text-3xl font-bold">{event.title}</h1>
         {event.phase === 'active' && (
           <p className="mt-2 inline-block rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800">
@@ -274,7 +275,7 @@ function EventView({
                 onChange={(e) => setPromoInput(e.target.value)}
                 placeholder={t('event.promo')}
                 aria-label={t('event.promo')}
-                className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2.5 uppercase focus:border-indigo-500 focus:outline-none"
+                className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2.5 uppercase focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
               />
               <Button type="submit" variant="secondary" disabled={!promoInput.trim()}>
                 {t('event.promoApply')}

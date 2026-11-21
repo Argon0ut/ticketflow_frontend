@@ -61,14 +61,15 @@ export function Layout() {
               </NavLink>
             </>
           )}
-          <div className="ml-1 flex gap-1" role="group" aria-label="Language">
+          <div className="ml-1 flex gap-1" role="group" aria-label={t('common.language')}>
             {LOCALES.map((l) => (
               <button
                 key={l.code}
+                lang={l.code}
                 type="button"
                 onClick={() => setLocale(l.code)}
                 aria-pressed={l.code === locale}
-                className={`rounded px-1.5 py-1 text-xs font-semibold ${l.code === locale ? 'text-indigo-700' : 'text-slate-400 hover:text-slate-700'}`}
+                className={`rounded px-1.5 py-1 text-xs font-semibold ${l.code === locale ? 'text-indigo-700' : 'text-slate-600 hover:text-slate-900'}`}
               >
                 {l.label}
               </button>

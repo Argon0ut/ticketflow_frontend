@@ -12,6 +12,10 @@ export function Spinner() {
   )
 }
 
+export function PageTitle({ title }: { title: string }) {
+  return <title>{`${title} · BiletFlow`}</title>
+}
+
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const { t, errorText } = useI18n()
   return (
@@ -83,7 +87,7 @@ export function Field({ label, hint, ...input }: InputHTMLAttributes<HTMLInputEl
       <span className="text-sm text-slate-600">{label}</span>
       <input
         {...input}
-        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus:border-indigo-500 focus:outline-none"
+        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
       />
       {hint && <span className="text-xs text-slate-500">{hint}</span>}
     </label>

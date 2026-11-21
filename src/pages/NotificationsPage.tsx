@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 
 import { api, type Notification } from '../api/client'
 import { Checkbox, Empty, Pager } from '../components/kit'
-import { Button, ErrorBox, Spinner } from '../components/ui'
+import { Button, ErrorBox, PageTitle, Spinner } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { useI18n } from '../i18n/context'
 import { appPath } from '../lib/links'
@@ -32,6 +32,7 @@ export function NotificationsPage() {
   return (
     <section className="mx-auto max-w-2xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageTitle title={t('notif.title')} />
         <h1 className="text-2xl font-bold">{t('notif.title')}</h1>
         <div className="flex items-center gap-4">
           <Checkbox label={t('notif.unreadOnly')} checked={unreadOnly} onChange={(v) => (setUnreadOnly(v), setOffset(0))} />

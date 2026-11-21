@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { api, type EventSummary } from '../api/client'
-import { Button, ErrorBox, Spinner } from '../components/ui'
+import { Button, ErrorBox, PageTitle, Spinner } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { useI18n } from '../i18n/context'
 import { CATEGORIES } from './organizer/eventLabels'
@@ -87,10 +87,11 @@ export function EventsPage() {
     }
   }
 
-  const control = 'rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus:border-indigo-500 focus:outline-none'
+  const control = 'rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none'
 
   return (
     <section className="space-y-5">
+      <PageTitle title={t('events.title')} />
       <h1 className="text-2xl font-bold">{t('events.title')}</h1>
       <div className="grid gap-2 sm:grid-cols-[1fr_180px_200px]">
         <input

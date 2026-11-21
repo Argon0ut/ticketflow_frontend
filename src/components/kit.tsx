@@ -35,8 +35,9 @@ export function OrderStatusBadge({ status }: { status: OrderStatus }) {
 }
 
 export function Tabs({ items }: { items: { to: string; label: string; end?: boolean }[] }) {
+  const { t } = useI18n()
   return (
-    <nav className="-mx-4 flex gap-1 overflow-x-auto border-b border-slate-200 px-4" aria-label="Sections">
+    <nav className="-mx-4 flex gap-1 overflow-x-auto border-b border-slate-200 px-4" aria-label={t('common.sections')}>
       {items.map((i) => (
         <NavLink
           key={i.to}
@@ -59,7 +60,7 @@ export function Select({ label, children, ...rest }: SelectHTMLAttributes<HTMLSe
       <span className="text-sm text-slate-600">{label}</span>
       <select
         {...rest}
-        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus:border-indigo-500 focus:outline-none"
+        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
       >
         {children}
       </select>
@@ -73,7 +74,7 @@ export function TextArea({ label, ...rest }: TextareaHTMLAttributes<HTMLTextArea
       <span className="text-sm text-slate-600">{label}</span>
       <textarea
         {...rest}
-        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus:border-indigo-500 focus:outline-none"
+        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
       />
     </label>
   )
@@ -121,16 +122,17 @@ export function Empty({ children }: { children: ReactNode }) {
 }
 
 export function Pager({ total, offset, limit, onChange }: { total: number; offset: number; limit: number; onChange: (o: number) => void }) {
+  const { t } = useI18n()
   if (total <= limit) return null
   return (
     <div className="flex items-center justify-end gap-3 text-sm">
       <span className="text-slate-500 tabular-nums">
         {offset + 1}–{Math.min(offset + limit, total)} / {total}
       </span>
-      <Button variant="secondary" className="min-h-9 px-3" disabled={offset === 0} onClick={() => onChange(Math.max(0, offset - limit))}>
+      <Button variant="secondary" className="min-h-9 px-3" aria-label={t('common.prevPage')} disabled={offset === 0} onClick={() => onChange(Math.max(0, offset - limit))}>
         ←
       </Button>
-      <Button variant="secondary" className="min-h-9 px-3" disabled={offset + limit >= total} onClick={() => onChange(offset + limit)}>
+      <Button variant="secondary" className="min-h-9 px-3" aria-label={t('common.nextPage')} disabled={offset + limit >= total} onClick={() => onChange(offset + limit)}>
         →
       </Button>
     </div>
