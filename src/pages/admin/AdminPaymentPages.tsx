@@ -109,19 +109,9 @@ export function AdminPaidSalesPage() {
     () => api.adminActivations({ status: status || undefined, limit: LIMIT, offset }),
     JSON.stringify([status, offset]),
   )
-  const [actionError, setActionError] = useState<unknown>(null)
 
   const replace = (a: AdminPaidSales, update: Partial<AdminPaidSales>) => {
-    if (data) setData({ ...data, items: data.items.map((x) => (x.event_id === a.event_id ? { ...x, ...update } : x)) })
-  }
-
-  const resume = async (a: AdminPaidSales) => {
-    setActionError(null)
-    try {
-      replace(a, await api.resumePaidSales(a.event_id))
-    } catch (e) {
-      setActionError(e)
-    }
+    setData((d) => ({ ...d, items: d.items.map((x) => (x.event_id === a.event_id ? { ...x, ...update } : x)) }))
   }
 
   return (
@@ -136,7 +126,6 @@ export function AdminPaidSalesPage() {
           ))}
         </Select>
       </div>
-      {actionError !== null && <ErrorBox error={actionError} />}
       {error ? (
         <ErrorBox error={error} onRetry={reload} />
       ) : !data ? (
@@ -173,9 +162,12 @@ export function AdminPaidSalesPage() {
                   />
                 )}
                 {a.status === 'suspended' && (
-                  <Button variant="secondary" className="min-h-9 px-3" onClick={() => resume(a)}>
-                    {t('admin.resume')}
-                  </Button>
+                  <ConfirmAction
+                    variant="secondary"
+                    label={t('admin.resume')}
+                    title={t('admin.resumeTitle', { name: a.event_title })}
+                    onConfirm={async () => replace(a, await api.resumePaidSales(a.event_id))}
+                  />
                 )}
               </li>
             ))}

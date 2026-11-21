@@ -8,6 +8,8 @@ export interface I18n {
   t: (key: MessageKey, params?: Record<string, string | number>) => string
   /** Message for an API error code; unknown codes fall back to a generic one. */
   tError: (code: string) => string
+  /** Message for any thrown value: translated code, else the server's message, else a generic one. */
+  errorText: (e: unknown) => string
   money: (amount: number, currency?: string) => string
   dateTime: (iso: string, timeZone: string) => string
   time: (iso: string, timeZone?: string) => string

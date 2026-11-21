@@ -2,7 +2,7 @@ import { Outlet } from 'react-router'
 
 import { useAuth } from '../auth/context'
 import { useI18n } from '../i18n/context'
-import { BecomeOrganizerPage } from '../pages/organizer/ProfilePage'
+import { BecomeOrganizerPage } from '../lazyPages'
 import { Notice } from './ui'
 
 // Organizer screens need the organizer role, which the backend grants when the

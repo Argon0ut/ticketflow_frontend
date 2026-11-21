@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 
 import { api, downloadBlob, type Order, type SimulatedOutcome } from '../api/client'
-import { Button, ButtonLink, Card, ErrorBox, Notice, Spinner } from '../components/ui'
+import { Button, ButtonLink, Card, ErrorBox, Notice, PageTitle, Spinner } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { useI18n } from '../i18n/context'
 
@@ -11,8 +11,20 @@ const POLL_MS = 5000
 
 export function OrderPage() {
   const { orderId = '' } = useParams()
+  return <OrderView key={orderId} orderId={orderId} />
+}
+
+function OrderView({ orderId }: { orderId: string }) {
   const { t, money } = useI18n()
-  const { data: order, error, reload, setData } = useLoad(() => api.myOrder(orderId), orderId, POLL_MS)
+  // Poll only while the order can still change; stop on cancelled/expired/refunded.
+  const [polling, setPolling] = useState(true)
+  const { data: order, error, reload, setData } = useLoad(
+    () => api.myOrder(orderId),
+    orderId,
+    polling ? POLL_MS : undefined,
+  )
+  const live = !order || order.status === 'pending_payment' || order.status === 'confirmed'
+  if (live !== polling) setPolling(live)
   const [actionError, setActionError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
 
@@ -51,6 +63,7 @@ export function OrderPage() {
     <section className="mx-auto max-w-3xl space-y-6">
       <div className="space-y-2">
         <p className="text-sm text-slate-500">{t('order.number', { id: order.id.slice(0, 8) })}</p>
+        <PageTitle title={heading} />
         <h1 className="text-3xl font-bold">{heading}</h1>
         {confirmed && <p className="text-slate-700">{t('order.showQr', { email: order.buyer_email })}</p>}
         {status === 'cancelled' && (

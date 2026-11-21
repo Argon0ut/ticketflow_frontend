@@ -44,12 +44,18 @@ docker run --rm -p 3000:80 --network biletflow_default biletflow-web
 Open http://localhost:3000. For a backend running elsewhere, pass
 `-e API_UPSTREAM=http://<host>:<port>` instead of `--network`.
 
+nginx sends a Content-Security-Policy that only allows API calls to the same origin (`/api`).
+If you build with a cross-origin `VITE_API_URL`, add that origin as `connect-src` in
+`nginx/default.conf.template`. `.env` files are excluded from the build context; pass build
+settings explicitly instead.
+
 ## Scripts
 
 ```bash
 npm run dev        # dev server with /api proxied to the backend
 npm run build      # typecheck + production build to dist/
 npm run lint       # oxlint
+npm test           # vitest (unit and page tests, API mocked)
 npm run gen:api    # regenerate src/api/schema.d.ts from the running backend
 ```
 

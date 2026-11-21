@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 
 import { api, type Notification } from '../api/client'
 import { Checkbox, Empty, Pager } from '../components/kit'
-import { Button, ErrorBox, Spinner } from '../components/ui'
+import { Button, ErrorBox, PageTitle, Spinner } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { useI18n } from '../i18n/context'
 import { appPath } from '../lib/links'
@@ -26,12 +26,13 @@ export function NotificationsPage() {
     if (n.read_at || !data) return
     await api.markRead(n.id).catch(() => {})
     const now = nowIso()
-    setData({ ...data, unread: Math.max(0, data.unread - 1), items: data.items.map((x) => (x.id === n.id ? { ...x, read_at: now } : x)) })
+    setData((d) => ({ ...d, unread: Math.max(0, d.unread - 1), items: d.items.map((x) => (x.id === n.id ? { ...x, read_at: now } : x)) }))
   }
 
   return (
     <section className="mx-auto max-w-2xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageTitle title={t('notif.title')} />
         <h1 className="text-2xl font-bold">{t('notif.title')}</h1>
         <div className="flex items-center gap-4">
           <Checkbox label={t('notif.unreadOnly')} checked={unreadOnly} onChange={(v) => (setUnreadOnly(v), setOffset(0))} />

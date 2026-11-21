@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 
 import { api, type EventPhase } from '../../api/client'
 import { Badge, Empty, Pager, Stat } from '../../components/kit'
-import { ButtonLink, ErrorBox, Spinner } from '../../components/ui'
+import { ButtonLink, ErrorBox, PageTitle, Spinner } from '../../components/ui'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n/context'
 import { PHASE_TONE, PHASES } from './eventLabels'
@@ -26,6 +26,7 @@ export function OrganizerHomePage() {
   return (
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageTitle title={t('org.title')} />
         <h1 className="text-2xl font-bold">{t('org.title')}</h1>
         <div className="flex gap-2">
           <ButtonLink to="/organizer/profile" variant="secondary">

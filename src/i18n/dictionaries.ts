@@ -16,6 +16,10 @@ const ruBase = {
   'common.loading': 'Загрузка…',
   'common.retry': 'Повторить',
   'common.optional': 'необязательно',
+  'common.sections': 'Разделы',
+  'common.language': 'Язык',
+  'common.prevPage': 'Предыдущая страница',
+  'common.nextPage': 'Следующая страница',
   'notFound.title': 'Страница не найдена',
   'notFound.back': 'На главную',
 
@@ -108,6 +112,7 @@ const ruBase = {
 
   'error.network': 'Нет связи с сервером.',
   'error.server': 'Что-то пошло не так. Попробуйте ещё раз.',
+  'error.pageLoad': 'Не удалось загрузить страницу. Обновите её — возможно, сайт обновился.',
   'error.unauthorized': 'Войдите снова.',
   'error.forbidden': 'Недостаточно прав.',
   'error.not_found': 'Не найдено.',
@@ -147,6 +152,10 @@ const kkBase: BaseDictionary = {
   'common.loading': 'Жүктелуде…',
   'common.retry': 'Қайталау',
   'common.optional': 'міндетті емес',
+  'common.sections': 'Бөлімдер',
+  'common.language': 'Тіл',
+  'common.prevPage': 'Алдыңғы бет',
+  'common.nextPage': 'Келесі бет',
   'notFound.title': 'Бет табылмады',
   'notFound.back': 'Басты бетке',
 
@@ -239,6 +248,7 @@ const kkBase: BaseDictionary = {
 
   'error.network': 'Сервермен байланыс жоқ.',
   'error.server': 'Қате орын алды. Қайталап көріңіз.',
+  'error.pageLoad': 'Бетті жүктеу мүмкін болмады. Бетті жаңартыңыз — сайт жаңартылған болуы мүмкін.',
   'error.unauthorized': 'Қайта кіріңіз.',
   'error.forbidden': 'Құқық жеткіліксіз.',
   'error.not_found': 'Табылмады.',
@@ -276,6 +286,10 @@ const enBase: BaseDictionary = {
   'common.loading': 'Loading…',
   'common.retry': 'Retry',
   'common.optional': 'optional',
+  'common.sections': 'Sections',
+  'common.language': 'Language',
+  'common.prevPage': 'Previous page',
+  'common.nextPage': 'Next page',
   'notFound.title': 'Page not found',
   'notFound.back': 'Go home',
 
@@ -368,6 +382,7 @@ const enBase: BaseDictionary = {
 
   'error.network': 'No connection to the server.',
   'error.server': 'Something went wrong. Please try again.',
+  'error.pageLoad': 'This page could not be loaded. Reload it — the site may have been updated.',
   'error.unauthorized': 'Please sign in again.',
   'error.forbidden': 'You do not have permission.',
   'error.not_found': 'Not found.',

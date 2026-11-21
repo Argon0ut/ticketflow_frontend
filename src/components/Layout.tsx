@@ -92,14 +92,15 @@ export function Layout() {
                 {t('nav.logout')}
               </button>
             )}
-            <div className="ml-1 flex gap-1" role="group" aria-label="Language">
+            <div className="ml-1 flex gap-1" role="group" aria-label={t('common.language')}>
               {LOCALES.map((l) => (
                 <button
                   key={l.code}
+                  lang={l.code}
                   type="button"
                   onClick={() => setLocale(l.code)}
                   aria-pressed={l.code === locale}
-                  className={`rounded px-1.5 py-1 text-xs font-semibold ${l.code === locale ? 'text-indigo-700' : 'text-slate-400 hover:text-slate-700'}`}
+                  className={`rounded px-1.5 py-1 text-xs font-semibold ${l.code === locale ? 'text-indigo-700' : 'text-slate-600 hover:text-slate-900'}`}
                 >
                   {l.label}
                 </button>
@@ -130,14 +131,15 @@ export function Layout() {
         >
           <nav className="flex flex-col">{links(menuLink, closeMenu)}</nav>
           <div className="my-2 h-px bg-slate-100" />
-          <div className="flex gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Language">
+          <div className="flex gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label={t('common.language')}>
             {LOCALES.map((l) => (
               <button
                 key={l.code}
+                lang={l.code}
                 type="button"
                 onClick={() => setLocale(l.code)}
                 aria-pressed={l.code === locale}
-                className={`flex-1 rounded-lg py-2 text-sm font-semibold transition-colors ${l.code === locale ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500'}`}
+                className={`flex-1 rounded-lg py-2 text-sm font-semibold transition-colors ${l.code === locale ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'}`}
               >
                 {l.label}
               </button>

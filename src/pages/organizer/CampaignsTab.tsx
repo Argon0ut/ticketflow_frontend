@@ -2,11 +2,13 @@ import { useEffect, useState, type FormEvent } from 'react'
 
 import { api, downloadBlob, type Campaign, type CampaignIn } from '../../api/client'
 import { Badge, Checkbox, Empty, Select } from '../../components/kit'
-import { Button, Card, ErrorBox, Field, Spinner } from '../../components/ui'
+import { Button, Card, ErrorBox, Field, Notice, Spinner } from '../../components/ui'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n/context'
+import type { MessageKey } from '../../i18n/dictionaries'
 import { optionalZonedToIso } from '../../lib/datetime'
 import { copyText } from '../../lib/nativeApp'
+import { firstOrderError } from '../../lib/validate'
 import { useManagedEvent } from './eventContext'
 
 // Promo codes with Campaign QR codes (SRS 4.14). The server validates every
@@ -17,7 +19,7 @@ export function CampaignsTab() {
   const { data, error, reload, setData } = useLoad(() => api.campaigns(event.id), event.id)
 
   const replace = (c: Campaign) => {
-    if (data) setData(data.map((x) => (x.id === c.id ? c : x)))
+    setData((d) => d.map((x) => (x.id === c.id ? c : x)))
   }
 
   if (error) return <ErrorBox error={error} onRetry={reload} />
@@ -161,11 +163,15 @@ function CampaignForm({ onCreated }: { onCreated: (c: Campaign) => void }) {
   const [form, setForm] = useState(empty)
   const [typeIds, setTypeIds] = useState<string[]>([])
   const [error, setError] = useState<unknown>(null)
+  const [invalid, setInvalid] = useState<MessageKey | null>(null)
   const [busy, setBusy] = useState(false)
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value })
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    const bad = firstOrderError([[form.valid_from, form.valid_until, 'org.validate.promoOrder']])
+    setInvalid(bad)
+    if (bad) return
     setBusy(true)
     setError(null)
     try {
@@ -228,6 +234,7 @@ function CampaignForm({ onCreated }: { onCreated: (c: Campaign) => void }) {
           </div>
         </fieldset>
       )}
+      {invalid && <Notice tone="warning">{t(invalid)}</Notice>}
       {error !== null && <ErrorBox error={error} />}
       <Button type="submit" disabled={busy}>
         {t('org.promo.create')}

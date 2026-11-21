@@ -137,11 +137,14 @@ function refresh(): Promise<boolean> {
   refreshing ??= (async () => {
     const refreshToken = tokens?.refresh_token
     if (!refreshToken) return false
-    const res = await send('POST', '/auth/refresh', { refresh_token: refreshToken }, false).catch(() => null)
-    if (!res?.ok) {
+    // A network blip must not end the session; only a rejected refresh does.
+    const res = await send('POST', '/auth/refresh', { refresh_token: refreshToken }, false)
+    // Only a rejected token ends the session; a 5xx (e.g. backend restarting) does not.
+    if (res.status === 400 || res.status === 401 || res.status === 403) {
       setTokens(null)
       return false
     }
+    if (!res.ok) throw new ApiError('server', `HTTP ${res.status}`, res.status)
     const session = (await res.json()) as Session
     setTokens({ access_token: session.access_token, refresh_token: session.refresh_token })
     return true
@@ -156,6 +159,10 @@ async function raw(method: string, path: string, body?: unknown): Promise<Respon
   if (res.status === 401 && tokens && (await refresh())) res = await send(method, path, body, true)
   if (!res.ok) {
     const json = await res.json().catch(() => null)
+    if (!json?.error && res.status === 422 && Array.isArray(json?.detail)) {
+      const msg = (json.detail as { msg?: string }[]).map((d) => d.msg).filter(Boolean).join('; ')
+      throw new ApiError('validation_error', msg, 422)
+    }
     throw new ApiError(json?.error?.code ?? 'server', json?.error?.message ?? `HTTP ${res.status}`, res.status)
   }
   return res
@@ -249,8 +256,8 @@ export const api = {
   refundEventOrder: (eventId: string, orderId: string, reason: string) =>
     request<Order>('POST', `/organizer/events/${enc(eventId)}/orders/${enc(orderId)}/refund`, { reason: reason || null }),
   paidSales: (eventId: string) => request<PaidSales>('GET', `/organizer/events/${enc(eventId)}/paid-sales`),
-  activatePaidSales: (eventId: string, outcome: SimulatedOutcome) =>
-    request<PaidSales>('POST', `/organizer/events/${enc(eventId)}/paid-sales/activate`, { accept_terms: true, outcome }),
+  activatePaidSales: (eventId: string, outcome: SimulatedOutcome, acceptTerms: boolean) =>
+    request<PaidSales>('POST', `/organizer/events/${enc(eventId)}/paid-sales/activate`, { accept_terms: acceptTerms, outcome }),
   staff: (eventId: string) => request<StaffAssignment[]>('GET', `/organizer/events/${enc(eventId)}/staff`),
   addStaff: (eventId: string, email: string, canUndo: boolean) =>
     request<StaffAssignment>('POST', `/organizer/events/${enc(eventId)}/staff`, { email, can_undo_check_in: canUndo }),

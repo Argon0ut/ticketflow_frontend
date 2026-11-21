@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { api } from '../../api/client'
@@ -17,6 +17,13 @@ export function OverviewTab() {
   const [busy, setBusy] = useState(false)
   const [editing, setEditing] = useState(false)
   const [copied, setCopied] = useState(false)
+  const shareRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!copied) return
+    const id = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(id)
+  }, [copied])
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true)
@@ -60,9 +67,13 @@ export function OverviewTab() {
             </Button>
           )}
           {event.status === 'published' && event.phase === 'upcoming' && (
-            <Button variant="secondary" disabled={busy} onClick={() => run(async () => setEvent(await api.unpublishEvent(event.id)))}>
-              {t('org.unpublish')}
-            </Button>
+            <ConfirmAction
+              label={t('org.unpublish')}
+              title={t('org.unpublishTitle')}
+              description={t('org.unpublishBody', { n: event.registered })}
+              variant="secondary"
+              onConfirm={async () => setEvent(await api.unpublishEvent(event.id))}
+            />
           )}
           <Button
             variant="secondary"
@@ -87,12 +98,18 @@ export function OverviewTab() {
           <div className="space-y-1">
             <p className="text-sm text-slate-600">{t('org.shareLink')}</p>
             <div className="flex gap-2">
-              <input readOnly value={shareUrl} className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm" />
+              <input ref={shareRef} readOnly value={shareUrl} className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm" />
               <Button
                 variant="secondary"
                 onClick={async () => {
-                  await copyText(shareUrl)
-                  setCopied(true)
+                  // Inside the phone app copyText goes through the bridge; in a browser the
+                  // clipboard can be refused (e.g. plain HTTP), so select the link instead.
+                  try {
+                    await copyText(shareUrl)
+                    setCopied(true)
+                  } catch {
+                    shareRef.current?.select()
+                  }
                 }}
               >
                 {copied ? '✓' : t('org.copy')}

@@ -3,17 +3,14 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 
 import { api } from '../api/client'
 import { useAuth } from '../auth/context'
-import { Button, ButtonLink, Card, ErrorBox, Field, Notice, Spinner } from '../components/ui'
+import { Button, ButtonLink, Card, ErrorBox, Field, Notice, PageTitle, Spinner } from '../components/ui'
 import { useI18n } from '../i18n/context'
-
-// Only same-site paths are accepted as a post-login destination.
-function safeNext(raw: string | null) {
-  return raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/'
-}
+import { safeNext } from '../lib/links'
 
 function AuthCard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Card className="mx-auto max-w-md space-y-4">
+      <PageTitle title={title} />
       <h1 className="text-2xl font-bold">{title}</h1>
       {children}
     </Card>
@@ -169,6 +166,8 @@ export function VerifyEmailPage() {
     // The token is single-use: StrictMode must not send it twice.
     if (started.current) return
     started.current = true
+    // Keep React Router's history state (key/idx); only drop the query.
+    window.history.replaceState(window.history.state, '', window.location.pathname)
     api.verifyEmail(token).then(
       () => {
         setState('ok')
@@ -235,6 +234,11 @@ export function ResetPasswordPage() {
   const { t } = useI18n()
   const [params] = useSearchParams()
   const token = params.get('token') ?? ''
+  useEffect(() => {
+    // Keep the single-use token out of the address bar and history.
+    // Keep React Router's history state (key/idx); only drop the query.
+    window.history.replaceState(window.history.state, '', window.location.pathname)
+  }, [])
   const [password, setPassword] = useState('')
   const [done, setDone] = useState(false)
   const { error, busy, run } = useSubmit()

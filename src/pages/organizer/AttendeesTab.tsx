@@ -45,7 +45,7 @@ export function AttendeesTab() {
               setQ(e.target.value)
               setOffset(0)
             }}
-            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-indigo-500 focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
           />
         </label>
         <Select label={t('org.status')} value={status} onChange={(e) => (setStatus(e.target.value), setOffset(0))}>
@@ -124,7 +124,7 @@ export function OrdersTab() {
   )
 
   const replace = (o: Order) => {
-    if (data) setData({ ...data, items: data.items.map((x) => (x.id === o.id ? o : x)) })
+    setData((d) => ({ ...d, items: d.items.map((x) => (x.id === o.id ? o : x)) }))
   }
 
   return (
@@ -138,7 +138,7 @@ export function OrdersTab() {
               setQ(e.target.value)
               setOffset(0)
             }}
-            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-indigo-500 focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
           />
         </label>
         <Select label={t('org.status')} value={status} onChange={(e) => (setStatus(e.target.value), setOffset(0))}>

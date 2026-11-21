@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { Link, Outlet } from 'react-router'
 
 import { api, downloadBlob, type AdminEvent, type AdminUser, type AssignableRole, type ReportStatus } from '../../api/client'
-import { Badge, Checkbox, ConfirmAction, Empty, OrderStatusBadge, Pager, Select, Stat, Tabs } from '../../components/kit'
-import { Button, ErrorBox, Spinner } from '../../components/ui'
+import { Badge, Checkbox, ConfirmAction, ConfirmDialog, Empty, OrderStatusBadge, Pager, Select, Stat, Tabs } from '../../components/kit'
+import { Button, ErrorBox, PageTitle, Spinner } from '../../components/ui'
+import { useAuth } from '../../auth/context'
 import { useDebounced } from '../../hooks/useDebounced'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n/context'
@@ -16,6 +17,7 @@ export function AdminLayout() {
   const { t } = useI18n()
   return (
     <section className="space-y-5">
+      <PageTitle title={t('admin.title')} />
       <h1 className="text-2xl font-bold">{t('admin.title')}</h1>
       <Tabs
         items={[
@@ -45,7 +47,7 @@ export function SearchBox({ onChange }: { onChange: (v: string) => void }) {
       placeholder={t('org.search')}
       aria-label={t('org.search')}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-indigo-500 focus:outline-none sm:max-w-sm"
+      className="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none sm:max-w-sm"
     />
   )
 }
@@ -110,6 +112,7 @@ const ROLES: AssignableRole[] = ['attendee', 'organizer', 'platform_admin']
 
 export function AdminUsersPage() {
   const { t } = useI18n()
+  const { user: me } = useAuth()
   const [q, setQ] = useDebounced('')
   const [suspended, setSuspended] = useState(false)
   const [offset, setOffset] = useState(0)
@@ -119,17 +122,39 @@ export function AdminUsersPage() {
   )
   const [actionError, setActionError] = useState<unknown>(null)
   const replace = (u: AdminUser) => {
-    if (data) setData({ ...data, items: data.items.map((x) => (x.id === u.id ? u : x)) })
+    setData((d) => ({ ...d, items: d.items.map((x) => (x.id === u.id ? u : x)) }))
   }
 
-  const toggleRole = async (u: AdminUser, role: AssignableRole, on: boolean) => {
+  // One role change per user at a time (several users may be in flight); the
+  // next role set is built from the row the last response returned.
+  const [pending, setPending] = useState<ReadonlySet<string>>(new Set())
+  const setUserPending = (id: string, on: boolean) =>
+    setPending((p) => {
+      const next = new Set(p)
+      if (on) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  const [confirmRole, setConfirmRole] = useState<{ user: AdminUser; role: AssignableRole; on: boolean } | null>(null)
+
+  const applyRole = async (userId: string, role: AssignableRole, on: boolean) => {
+    const latest = data?.items.find((x) => x.id === userId)
+    if (!latest) return
     setActionError(null)
-    const current = u.roles.filter((r): r is AssignableRole => (ROLES as string[]).includes(r))
+    setUserPending(userId, true)
+    const current = latest.roles.filter((r): r is AssignableRole => (ROLES as string[]).includes(r))
     try {
-      replace(await api.setRoles(u.id, on ? [...current, role] : current.filter((r) => r !== role)))
+      replace(await api.setRoles(userId, on ? [...current.filter((r) => r !== role), role] : current.filter((r) => r !== role)))
     } catch (e) {
       setActionError(e)
+    } finally {
+      setUserPending(userId, false)
     }
+  }
+
+  const toggleRole = (u: AdminUser, role: AssignableRole, on: boolean) => {
+    if (role === 'platform_admin') setConfirmRole({ user: u, role, on })
+    else void applyRole(u.id, role, on)
   }
 
   return (
@@ -139,6 +164,23 @@ export function AdminUsersPage() {
         <Checkbox label={t('admin.onlySuspended')} checked={suspended} onChange={(v) => (setSuspended(v), setOffset(0))} />
       </div>
       {actionError !== null && <ErrorBox error={actionError} />}
+      <ConfirmDialog
+        open={confirmRole !== null}
+        onClose={() => setConfirmRole(null)}
+        title={t('admin.roleConfirmTitle')}
+        description={
+          confirmRole
+            ? t(confirmRole.on ? 'admin.roleConfirmGrant' : 'admin.roleConfirmRevoke', {
+                name: confirmRole.user.full_name,
+                role: t(`role.${confirmRole.role}`),
+              })
+            : undefined
+        }
+        variant="primary"
+        onConfirm={async () => {
+          if (confirmRole) await applyRole(confirmRole.user.id, confirmRole.role, confirmRole.on)
+        }}
+      />
       {error ? (
         <ErrorBox error={error} onRetry={reload} />
       ) : !data ? (
@@ -160,13 +202,23 @@ export function AdminUsersPage() {
                 </div>
                 <div className="flex flex-wrap gap-3">
                   {ROLES.map((r) => (
-                    <Checkbox key={r} label={t(`role.${r}`)} checked={u.roles.includes(r)} onChange={(v) => toggleRole(u, r, v)} />
+                    <Checkbox
+                      key={r}
+                      label={t(`role.${r}`)}
+                      checked={u.roles.includes(r)}
+                      disabled={pending.has(u.id) || (r === 'platform_admin' && u.id === me?.id)}
+                      title={r === 'platform_admin' && u.id === me?.id ? t('admin.cannotDemoteSelf') : undefined}
+                      onChange={(v) => toggleRole(u, r, v)}
+                    />
                   ))}
                 </div>
                 {u.is_suspended ? (
-                  <Button variant="secondary" className="min-h-9 px-3" onClick={async () => replace(await api.unsuspendUser(u.id))}>
-                    {t('admin.unsuspend')}
-                  </Button>
+                  <ConfirmAction
+                    variant="secondary"
+                    label={t('admin.unsuspend')}
+                    title={t('admin.unsuspendUser', { name: u.full_name })}
+                    onConfirm={async () => replace(await api.unsuspendUser(u.id))}
+                  />
                 ) : (
                   <ConfirmAction
                     label={t('admin.suspend')}
@@ -197,7 +249,7 @@ export function AdminEventsPage() {
     JSON.stringify([q, reported, suspended, offset]),
   )
   const replace = (e: AdminEvent) => {
-    if (data) setData({ ...data, items: data.items.map((x) => (x.id === e.id ? e : x)) })
+    setData((d) => ({ ...d, items: d.items.map((x) => (x.id === e.id ? e : x)) }))
   }
 
   return (
@@ -233,9 +285,12 @@ export function AdminEventsPage() {
                   {e.suspended_reason && <p className="text-xs text-red-700">{e.suspended_reason}</p>}
                 </div>
                 {e.is_suspended ? (
-                  <Button variant="secondary" className="min-h-9 px-3" onClick={async () => replace(await api.unsuspendEvent(e.id))}>
-                    {t('admin.unsuspend')}
-                  </Button>
+                  <ConfirmAction
+                    variant="secondary"
+                    label={t('admin.unsuspend')}
+                    title={t('admin.unsuspendEvent', { name: e.title })}
+                    onConfirm={async () => replace(await api.unsuspendEvent(e.id))}
+                  />
                 ) : (
                   <ConfirmAction
                     label={t('admin.suspend')}
@@ -268,7 +323,7 @@ export function AdminReportsPage() {
   )
   const setReport = async (id: string, s: ReportStatus) => {
     const updated = await api.updateReport(id, s)
-    if (data) setData({ ...data, items: data.items.map((x) => (x.id === id ? updated : x)) })
+    setData((d) => ({ ...d, items: d.items.map((x) => (x.id === id ? updated : x)) }))
   }
 
   return (
@@ -309,12 +364,18 @@ export function AdminReportsPage() {
                   </div>
                   {r.status === 'open' && (
                     <div className="flex gap-2">
-                      <Button variant="secondary" className="min-h-9 px-3" onClick={() => setReport(r.id, 'reviewed')}>
-                        {t('admin.markReviewed')}
-                      </Button>
-                      <Button variant="secondary" className="min-h-9 px-3" onClick={() => setReport(r.id, 'dismissed')}>
-                        {t('admin.dismiss')}
-                      </Button>
+                      <ConfirmAction
+                        variant="secondary"
+                        label={t('admin.markReviewed')}
+                        title={t('admin.markReviewedTitle', { name: r.event_title })}
+                        onConfirm={() => setReport(r.id, 'reviewed')}
+                      />
+                      <ConfirmAction
+                        variant="secondary"
+                        label={t('admin.dismiss')}
+                        title={t('admin.dismissTitle', { name: r.event_title })}
+                        onConfirm={() => setReport(r.id, 'dismissed')}
+                      />
                     </div>
                   )}
                 </div>

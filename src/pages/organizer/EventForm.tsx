@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
 
+import type { MessageKey } from '../../i18n/dictionaries'
 import type { EventCategory, EventIn, OrganizerEvent, Visibility } from '../../api/client'
 import { Select, TextArea } from '../../components/kit'
-import { Button, ErrorBox, Field } from '../../components/ui'
+import { Button, ErrorBox, Field, Notice } from '../../components/ui'
 import { useI18n } from '../../i18n/context'
 import { isoToZoned, optionalIsoToZoned, optionalZonedToIso, zonedToIso } from '../../lib/datetime'
+import { firstOrderError } from '../../lib/validate'
 import { CATEGORIES } from './eventLabels'
 
 const VISIBILITIES: Visibility[] = ['public', 'unlisted', 'private']
@@ -39,11 +41,21 @@ export function EventForm({
     refund_policy: initial?.refund_policy ?? '',
   })
   const [error, setError] = useState<unknown>(null)
+  const [invalid, setInvalid] = useState<MessageKey | null>(null)
   const [busy, setBusy] = useState(false)
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value })
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
+    // Registration may close exactly when the event ends, so that check is `>`.
+    const closesAfterEnd = form.registration_closes_at && form.ends_at && form.registration_closes_at > form.ends_at
+    const bad =
+      firstOrderError([
+        [form.starts_at, form.ends_at, 'org.validate.eventDates'],
+        [form.registration_opens_at, form.registration_closes_at, 'org.validate.regOrder'],
+      ]) ?? (closesAfterEnd ? 'org.validate.regAfterEnd' : null)
+    setInvalid(bad)
+    if (bad) return
     setBusy(true)
     setError(null)
     try {
@@ -137,6 +149,7 @@ export function EventForm({
         />
         <p className="text-xs text-slate-500">{t('org.event.refundPolicyHint')}</p>
       </div>
+      {invalid && <Notice tone="warning">{t(invalid)}</Notice>}
       {error !== null && <ErrorBox error={error} />}
       <Button type="submit" disabled={busy}>
         {submitLabel}

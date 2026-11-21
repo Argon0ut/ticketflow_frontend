@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
+import { ApiError } from '../api/client'
 import { I18nContext, type I18n } from './context'
 import { dictionaries, type Locale, type MessageKey } from './dictionaries'
 
@@ -38,6 +39,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       tError: (code) => {
         const key = `error.${code}` as MessageKey
         return key in dict ? dict[key] : dict['error.server']
+      },
+      errorText: (e) => {
+        if (!(e instanceof ApiError)) return dict['error.server']
+        const key = `error.${e.code}` as MessageKey
+        const detail = e.message && !/^HTTP \d+$/.test(e.message) ? e.message : null
+        // Validation errors keep the server's field details after the translated text.
+        if (key in dict) return e.code === 'validation_error' && detail ? `${dict[key]} ${detail}` : dict[key]
+        return detail ?? dict['error.server']
       },
       money: (amount, currency = 'KZT') =>
         new Intl.NumberFormat(tag, { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount),

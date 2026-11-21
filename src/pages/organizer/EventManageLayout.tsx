@@ -72,7 +72,7 @@ export function EventManageLayout() {
           { to: `${base}/support`, label: t('org.tab.support') },
         ]}
       />
-      <Outlet context={context} />
+      <Outlet key={event.id} context={context} />
     </section>
   )
 }
