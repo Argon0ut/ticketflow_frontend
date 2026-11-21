@@ -5,6 +5,7 @@ import { api } from '../../api/client'
 import { ConfirmAction, Stat } from '../../components/kit'
 import { Button, Card, ErrorBox, Notice } from '../../components/ui'
 import { useI18n } from '../../i18n/context'
+import { copyText } from '../../lib/nativeApp'
 import { useManagedEvent } from './eventContext'
 import { EventForm } from './EventForm'
 
@@ -30,8 +31,8 @@ export function OverviewTab() {
   }
 
   const editable = event.status !== 'cancelled' && event.phase !== 'completed'
-  // Unlisted and private events are reachable only with their access key.
-  const shareUrl = event.visibility === 'public' ? event.url : `${event.url}?key=${event.access_key}`
+  // The API's url already carries the access key for private events (app/modules/events/service.py event_url).
+  const shareUrl = event.url
   const capacity = event.capacity ?? event.ticket_types.reduce((n, tt) => n + tt.quantity, 0)
 
   return (
@@ -90,7 +91,7 @@ export function OverviewTab() {
               <Button
                 variant="secondary"
                 onClick={async () => {
-                  await navigator.clipboard.writeText(shareUrl)
+                  await copyText(shareUrl)
                   setCopied(true)
                 }}
               >

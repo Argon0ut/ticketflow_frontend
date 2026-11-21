@@ -1,5 +1,6 @@
 // HTTP client for the BiletFlow backend (ticketflow_backend). Types come from
 // its OpenAPI schema: run `npm run gen:api` after backend changes.
+import { saveInApp } from '../lib/nativeApp'
 import type { components } from './schema'
 
 type S = components['schemas']
@@ -319,7 +320,8 @@ export const api = {
   ticketPdfBlob: async (ticketId: string) => (await raw('GET', `/me/tickets/${enc(ticketId)}/pdf`)).blob(),
 }
 
-export function downloadBlob(blob: Blob, filename: string) {
+export async function downloadBlob(blob: Blob, filename: string) {
+  if (await saveInApp(blob, filename)) return
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

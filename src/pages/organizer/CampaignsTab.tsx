@@ -6,6 +6,7 @@ import { Button, Card, ErrorBox, Field, Spinner } from '../../components/ui'
 import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n/context'
 import { optionalZonedToIso } from '../../lib/datetime'
+import { copyText } from '../../lib/nativeApp'
 import { useManagedEvent } from './eventContext'
 
 // Promo codes with Campaign QR codes (SRS 4.14). The server validates every
@@ -105,7 +106,7 @@ function CampaignCard({ campaign: c, onChange }: { campaign: Campaign; onChange:
               variant="secondary"
               className="min-h-8 px-3 text-sm"
               onClick={async () => {
-                await navigator.clipboard.writeText(c.link)
+                await copyText(c.link)
                 setCopied(true)
               }}
             >

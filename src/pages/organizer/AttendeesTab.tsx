@@ -28,7 +28,7 @@ export function AttendeesTab() {
   const exportCsv = async () => {
     setCsvError(null)
     try {
-      downloadBlob(await api.attendeesCsvBlob(event.id), `attendees-${event.id.slice(0, 8)}.csv`)
+      await downloadBlob(await api.attendeesCsvBlob(event.id), `attendees-${event.id.slice(0, 8)}.csv`)
     } catch (e) {
       setCsvError(e)
     }
