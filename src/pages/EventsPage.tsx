@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 
 import { api, type EventSummary } from '../api/client'
@@ -15,33 +15,76 @@ export function EventsPage() {
   const q = params.get('q') ?? ''
   const city = params.get('city') ?? ''
   const category = params.get('category') ?? ''
+  const filterKey = JSON.stringify([q, city, category])
   const [search, setSearch] = useState(q)
-  const [more, setMore] = useState<EventSummary[]>([])
+  // Extra pages belong to the filter they were loaded for; a filter change
+  // drops them without an effect.
+  const [moreState, setMore] = useState<{ key: string; items: EventSummary[] }>({ key: filterKey, items: [] })
+  const more = moreState.key === filterKey ? moreState.items : []
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [moreError, setMoreError] = useState<unknown>(null)
+  const filterRef = useRef(filterKey)
+  useEffect(() => {
+    filterRef.current = filterKey
+  })
 
-  const setParam = (name: string, value: string) => {
-    const next = new URLSearchParams(params)
-    if (value) next.set(name, value)
-    else next.delete(name)
-    setParams(next, { replace: true })
-    setMore([])
-  }
+  const setParam = (name: string, value: string) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (value) next.set(name, value)
+        else next.delete(name)
+        return next
+      },
+      { replace: true },
+    )
 
   // Debounce the text search into the URL.
   useEffect(() => {
-    const id = setTimeout(() => search !== q && setParam('q', search.trim()), 300)
+    const id = setTimeout(
+      () =>
+        search.trim() !== q &&
+        setParams(
+          (prev) => {
+            const next = new URLSearchParams(prev)
+            if (search.trim()) next.set('q', search.trim())
+            else next.delete('q')
+            return next
+          },
+          { replace: true },
+        ),
+      300,
+    )
     return () => clearTimeout(id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search])
+  }, [search, q, setParams])
+
+  // Keep the box in step when `q` changes from outside (back button, link).
+  const [seenQ, setSeenQ] = useState(q)
+  if (seenQ !== q) {
+    setSeenQ(q)
+    if (search.trim() !== q) setSearch(q)
+  }
 
   const { data, error, isLoading, reload } = useLoad(
     () => api.events({ q, city, category, limit: PAGE, offset: 0 }),
-    JSON.stringify([q, city, category]),
+    filterKey,
   )
   const items = [...(data?.items ?? []), ...more]
 
   const loadMore = async () => {
-    const page = await api.events({ q, city, category, limit: PAGE, offset: items.length })
-    setMore((m) => [...m, ...page.items])
+    if (loadingMore) return
+    const startKey = filterKey
+    setLoadingMore(true)
+    setMoreError(null)
+    try {
+      const page = await api.events({ q, city, category, limit: PAGE, offset: items.length })
+      if (filterRef.current !== startKey) return
+      setMore((m) => ({ key: startKey, items: [...(m.key === startKey ? m.items : []), ...page.items] }))
+    } catch (e) {
+      if (filterRef.current === startKey) setMoreError(e)
+    } finally {
+      setLoadingMore(false)
+    }
   }
 
   const control = 'rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus:border-indigo-500 focus:outline-none'
@@ -95,9 +138,10 @@ export function EventsPage() {
               </li>
             ))}
           </ul>
+          {moreError !== null && <ErrorBox error={moreError} />}
           {data && items.length < data.total && (
             <div className="text-center">
-              <Button variant="secondary" onClick={loadMore}>
+              <Button variant="secondary" onClick={loadMore} disabled={loadingMore}>
                 {t('events.loadMore')}
               </Button>
             </div>

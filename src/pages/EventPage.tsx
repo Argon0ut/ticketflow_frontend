@@ -1,7 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 
-import { api, type OrderIn, type OrderPreview, type Promo, type PublicEvent } from '../api/client'
+import { api, ApiError, type OrderIn, type OrderPreview, type Promo, type PublicEvent } from '../api/client'
 import { useAuth } from '../auth/context'
 import { ConfirmAction } from '../components/kit'
 import { Button, ButtonLink, Card, ErrorBox, Notice, Spinner } from '../components/ui'
@@ -41,18 +41,25 @@ function EventView({
   const [applied, setApplied] = useState<AppliedPromo | null>(null)
   const [promoInput, setPromoInput] = useState('')
   const [promoError, setPromoError] = useState<unknown>(null)
-  const [preview, setPreview] = useState<OrderPreview | null>(null)
+  const [preview, setPreview] = useState<{ key: string; value: OrderPreview } | null>(null)
   const [submitError, setSubmitError] = useState<unknown>(null)
   const [submitting, setSubmitting] = useState(false)
   const [reported, setReported] = useState(false)
 
   // Campaign QR link: apply its promo automatically after server validation.
+  // `touchedPromo` stops a slow campaign response from overwriting a promo the
+  // user applied or removed in the meantime.
+  const touchedPromo = useRef(false)
   useEffect(() => {
     if (!campaignToken) return
+    let cancelled = false
     api.promo(event.id, { c: campaignToken, key: accessKey }).then(
-      (promo) => setApplied({ promo, campaignToken }),
-      (e: unknown) => setPromoError(e),
+      (promo) => !cancelled && !touchedPromo.current && setApplied({ promo, campaignToken }),
+      (e: unknown) => !cancelled && !touchedPromo.current && setPromoError(e),
     )
+    return () => {
+      cancelled = true
+    }
   }, [event.id, campaignToken, accessKey])
 
   const items = Object.entries(qty)
@@ -75,8 +82,16 @@ function EventView({
     let cancelled = false
     const id = setTimeout(() => {
       api.previewOrder(event.id, JSON.parse(bodyKey) as OrderIn).then(
-        (p) => !cancelled && (setPreview(p), setSubmitError(null)),
-        (e: unknown) => !cancelled && setSubmitError(e),
+        (p) => !cancelled && (setPreview({ key: bodyKey, value: p }), setSubmitError(null)),
+        (e: unknown) => {
+          if (cancelled) return
+          setPreview(null)
+          if (e instanceof ApiError && e.code.startsWith('promo_')) {
+            // The server no longer accepts the applied promo: drop it.
+            setApplied(null)
+            setPromoError(e)
+          } else setSubmitError(e)
+        },
       )
     }, 250)
     return () => {
@@ -90,6 +105,7 @@ function EventView({
     const code = promoInput.trim()
     if (!code) return
     setPromoError(null)
+    touchedPromo.current = true
     try {
       setApplied({ promo: await api.promo(event.id, { code, key: accessKey }), code })
       setPromoInput('')
@@ -107,7 +123,7 @@ function EventView({
     setSubmitError(null)
     try {
       const order = await api.createOrder(event.id, orderBody)
-      navigate(`/orders/${order.id}`)
+      navigate(`/orders/${order.id}`, { replace: true })
     } catch (err) {
       setSubmitError(err)
       setSubmitting(false)
@@ -115,7 +131,7 @@ function EventView({
   }
 
   // A stale preview from an earlier selection is not shown.
-  const shownPreview = count > 0 && signedIn ? preview : null
+  const shownPreview = count > 0 && signedIn && preview?.key === bodyKey ? preview.value : null
   const types = event.ticket_types
   const closed = !event.on_sale || event.phase === 'cancelled'
   const paidNotOpen = !closed && !event.paid_sales_open && types.some((tt) => tt.price > 0)
@@ -196,7 +212,7 @@ function EventView({
           {types.map((tt) => {
             const n = qty[tt.id] ?? 0
             const limit = Math.min(tt.available, tt.max_per_order)
-            const disabled = closed || !tt.on_sale || tt.sold_out
+            const disabled = closed || !tt.on_sale || tt.sold_out || (tt.price > 0 && !event.paid_sales_open)
             const set = (v: number) => setQty({ ...qty, [tt.id]: Math.max(0, Math.min(limit, v)) })
             return (
               <li key={tt.id} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3">
@@ -242,7 +258,10 @@ function EventView({
           <Notice tone="success">
             <div className="flex items-center justify-between gap-3">
               <span>{t('event.promoApplied', { code: applied.promo.code })}</span>
-              <button type="button" onClick={() => setApplied(null)} className="text-sm font-semibold underline">
+              <button type="button" onClick={() => {
+                  touchedPromo.current = true
+                  setApplied(null)
+                }} className="text-sm font-semibold underline">
                 {t('event.promoRemove')}
               </button>
             </div>
