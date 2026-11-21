@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { NavLink } from 'react-router'
 
 import type { OrderStatus } from '../api/client'
@@ -119,12 +119,10 @@ export function Pager({ total, offset, limit, onChange }: { total: number; offse
   )
 }
 
-/**
- * A button that asks for a reason (or plain confirmation) in a modal dialog
- * before running the action, e.g. cancelling an event or suspending a user.
- */
-export function ConfirmAction({
-  label,
+/** Controlled modal that asks for a reason (or plain confirmation) before running `onConfirm`. */
+export function ConfirmDialog({
+  open,
+  onClose,
   title,
   description,
   reasonLabel,
@@ -132,7 +130,8 @@ export function ConfirmAction({
   variant = 'danger',
   onConfirm,
 }: {
-  label: string
+  open: boolean
+  onClose: () => void
   title: string
   description?: string
   reasonLabel?: string
@@ -140,9 +139,9 @@ export function ConfirmAction({
   variant?: 'primary' | 'secondary' | 'danger'
   onConfirm: (reason: string) => Promise<void>
 }) {
-  const { t, tError } = useI18n()
+  const { t, errorText } = useI18n()
+  const titleId = useId()
   const ref = useRef<HTMLDialogElement>(null)
-  const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -159,50 +158,77 @@ export function ConfirmAction({
     setError(null)
     try {
       await onConfirm(reason.trim())
-      setOpen(false)
       setReason('')
+      onClose()
     } catch (e) {
-      setError(tError((e as { code?: string }).code ?? 'server'))
+      setError(errorText(e))
     } finally {
       setBusy(false)
     }
   }
 
   return (
+    <dialog
+      ref={ref}
+      aria-labelledby={titleId}
+      onCancel={(e) => busy && e.preventDefault()}
+      onClose={onClose}
+      className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-2xl p-0 backdrop:bg-slate-900/40"
+    >
+      <div className="space-y-4 p-5">
+        <h2 id={titleId} className="text-lg font-bold">
+          {title}
+        </h2>
+        {description && <p className="text-sm text-slate-600">{description}</p>}
+        {reasonLabel && (
+          <TextArea label={reasonLabel} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
+        )}
+        {error && (
+          <p role="alert" className="text-sm text-red-700">
+            {error}
+          </p>
+        )}
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" disabled={busy} onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button
+            variant={variant === 'danger' ? 'danger' : 'primary'}
+            disabled={busy || (reasonRequired && reason.trim().length < 3)}
+            onClick={confirm}
+          >
+            {t('common.confirm')}
+          </Button>
+        </div>
+      </div>
+    </dialog>
+  )
+}
+
+/**
+ * A button that opens a ConfirmDialog before running the action, e.g.
+ * cancelling an event or suspending a user.
+ */
+export function ConfirmAction({
+  label,
+  variant = 'danger',
+  ...dialog
+}: {
+  label: string
+  title: string
+  description?: string
+  reasonLabel?: string
+  reasonRequired?: boolean
+  variant?: 'primary' | 'secondary' | 'danger'
+  onConfirm: (reason: string) => Promise<void>
+}) {
+  const [open, setOpen] = useState(false)
+  return (
     <>
       <Button variant={variant} onClick={() => setOpen(true)}>
         {label}
       </Button>
-      <dialog
-        ref={ref}
-        onClose={() => setOpen(false)}
-        className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-2xl p-0 backdrop:bg-slate-900/40"
-      >
-        <div className="space-y-4 p-5">
-          <h2 className="text-lg font-bold">{title}</h2>
-          {description && <p className="text-sm text-slate-600">{description}</p>}
-          {reasonLabel && (
-            <TextArea label={reasonLabel} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
-          )}
-          {error && (
-            <p role="alert" className="text-sm text-red-700">
-              {error}
-            </p>
-          )}
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button
-              variant={variant === 'danger' ? 'danger' : 'primary'}
-              disabled={busy || (reasonRequired && reason.trim().length < 3)}
-              onClick={confirm}
-            >
-              {t('common.confirm')}
-            </Button>
-          </div>
-        </div>
-      </dialog>
+      <ConfirmDialog {...dialog} variant={variant} open={open} onClose={() => setOpen(false)} />
     </>
   )
 }

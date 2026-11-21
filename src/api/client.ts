@@ -136,8 +136,9 @@ function refresh(): Promise<boolean> {
   refreshing ??= (async () => {
     const refreshToken = tokens?.refresh_token
     if (!refreshToken) return false
-    const res = await send('POST', '/auth/refresh', { refresh_token: refreshToken }, false).catch(() => null)
-    if (!res?.ok) {
+    // A network blip must not end the session; only a rejected refresh does.
+    const res = await send('POST', '/auth/refresh', { refresh_token: refreshToken }, false)
+    if (!res.ok) {
       setTokens(null)
       return false
     }
@@ -155,6 +156,10 @@ async function raw(method: string, path: string, body?: unknown): Promise<Respon
   if (res.status === 401 && tokens && (await refresh())) res = await send(method, path, body, true)
   if (!res.ok) {
     const json = await res.json().catch(() => null)
+    if (!json?.error && res.status === 422 && Array.isArray(json?.detail)) {
+      const msg = (json.detail as { msg?: string }[]).map((d) => d.msg).filter(Boolean).join('; ')
+      throw new ApiError('validation_error', msg, 422)
+    }
     throw new ApiError(json?.error?.code ?? 'server', json?.error?.message ?? `HTTP ${res.status}`, res.status)
   }
   return res

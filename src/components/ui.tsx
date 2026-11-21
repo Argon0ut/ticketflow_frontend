@@ -1,7 +1,6 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react'
 import { Link } from 'react-router'
 
-import { ApiError } from '../api/client'
 import { useI18n } from '../i18n/context'
 
 export function Spinner() {
@@ -14,11 +13,10 @@ export function Spinner() {
 }
 
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const { t, tError } = useI18n()
-  const code = error instanceof ApiError ? error.code : 'server'
+  const { t, errorText } = useI18n()
   return (
     <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-      {tError(code)}
+      {errorText(error)}
       {onRetry && (
         <button type="button" onClick={onRetry} className="ml-3 font-semibold underline">
           {t('common.retry')}
