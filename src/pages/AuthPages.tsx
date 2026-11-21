@@ -165,7 +165,8 @@ export function VerifyEmailPage() {
     // The token is single-use: StrictMode must not send it twice.
     if (started.current) return
     started.current = true
-    window.history.replaceState(null, '', window.location.pathname)
+    // Keep React Router's history state (key/idx); only drop the query.
+    window.history.replaceState(window.history.state, '', window.location.pathname)
     api.verifyEmail(token).then(
       () => {
         setState('ok')
@@ -234,7 +235,8 @@ export function ResetPasswordPage() {
   const token = params.get('token') ?? ''
   useEffect(() => {
     // Keep the single-use token out of the address bar and history.
-    window.history.replaceState(null, '', window.location.pathname)
+    // Keep React Router's history state (key/idx); only drop the query.
+    window.history.replaceState(window.history.state, '', window.location.pathname)
   }, [])
   const [password, setPassword] = useState('')
   const [done, setDone] = useState(false)
