@@ -30,6 +30,20 @@ Demo accounts from the backend seed (password `password123`): `attendee@biletflo
 `organizer@biletflow.kz`, `staff@biletflow.kz`, `admin@biletflow.kz`. Locally, all emails land in
 Mailpit at http://localhost:8025.
 
+## Share with friends (ngrok)
+
+Run the backend and `npm run dev` as above, then in another terminal:
+
+```bash
+npm run tunnel     # ngrok http 3000; once: ngrok config add-authtoken <your token>
+```
+
+Send the `https://….ngrok-free.app` address it prints. The site and its `/api` go through the same
+tunnel, so nothing else needs configuring. ngrok shows visitors a one-time warning page; they click
+**Visit Site**. For email links (verify email, tickets, Campaign QR) to open the tunnel too, set the
+backend's `WEB_BASE_URL` to that address and restart the backend; the free address changes on every
+`ngrok` start. Anyone with the link can sign in with the demo accounts, so stop the tunnel when done.
+
 ## Docker (demo deployment)
 
 The image builds the site and serves it with nginx, which proxies `/api` to the backend, so the

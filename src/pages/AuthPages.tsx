@@ -91,28 +91,17 @@ export function RegisterPage() {
   const { register } = useAuth()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
+  const navigate = useNavigate()
   const [form, setForm] = useState({ full_name: '', email: '', phone: '', password: '' })
-  const [done, setDone] = useState(false)
   const { error, busy, run } = useSubmit()
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value })
-
-  if (done) {
-    return (
-      <AuthCard title={t('auth.checkEmailTitle')}>
-        <p className="text-slate-700">{t('auth.checkEmailBody', { email: form.email })}</p>
-        {import.meta.env.DEV && <Notice>{t('auth.devMailpit')}</Notice>}
-        <ButtonLink to={next} className="w-full">
-          {next === '/' ? t('nav.events') : t('event.register')}
-        </ButtonLink>
-      </AuthCard>
-    )
-  }
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
     run(async () => {
+      // register() signs the new account in; no email confirmation step.
       await register({ ...form, locale })
-      setDone(true)
+      navigate(next, { replace: true })
     })
   }
 

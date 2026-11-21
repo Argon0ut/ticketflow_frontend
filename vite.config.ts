@@ -13,6 +13,8 @@ export default defineConfig(({ mode }) => {
       // Port 3000 is the backend's WEB_BASE_URL: links in emails point here.
       port: 3000,
       host: true,
+      // `npm run tunnel` shares the dev server through ngrok; Vite rejects unknown hosts.
+      allowedHosts: ['.ngrok-free.app', '.ngrok-free.dev', '.ngrok.app'],
       // Same-origin /api in development, so the backend needs no CORS setup.
       proxy: { '/api': env.VITE_API_PROXY ?? 'http://localhost:8010' },
     },

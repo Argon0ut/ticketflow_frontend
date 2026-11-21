@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "tunnel": "ngrok http 3000",
+    "seed:demo": "sh scripts/seed-demo/run.sh",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "vitest run",
