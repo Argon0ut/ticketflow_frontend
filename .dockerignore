@@ -1,4 +1,11 @@
 node_modules
 dist
+coverage
 .git
+.omc
+docs
 *.local
+# A developer's .env would be baked into the build (vite reads .env*).
+.env
+.env.*
+!.env.example
