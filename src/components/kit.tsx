@@ -79,10 +79,28 @@ export function TextArea({ label, ...rest }: TextareaHTMLAttributes<HTMLTextArea
   )
 }
 
-export function Checkbox({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+export function Checkbox({
+  label,
+  checked,
+  disabled,
+  title,
+  onChange,
+}: {
+  label: string
+  checked: boolean
+  disabled?: boolean
+  title?: string
+  onChange: (v: boolean) => void
+}) {
   return (
-    <label className="inline-flex items-center gap-2 text-sm">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-4 accent-indigo-600" />
+    <label title={title} className="inline-flex items-center gap-2 text-sm">
+      <input
+        type="checkbox"
+        checked={checked}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+        className="size-4 accent-indigo-600 disabled:opacity-50"
+      />
       {label}
     </label>
   )
