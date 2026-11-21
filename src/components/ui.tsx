@@ -44,8 +44,9 @@ const VARIANTS: Record<Variant, string> = {
   secondary: 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 disabled:text-slate-400',
   danger: 'border border-red-300 bg-white text-red-700 hover:bg-red-50 disabled:opacity-50',
 }
+// Pressed buttons shrink a little so a tap always gets an answer.
 const BASE =
-  'inline-flex min-h-12 items-center justify-center rounded-xl px-5 font-semibold transition-colors disabled:cursor-not-allowed'
+  'inline-flex min-h-12 items-center justify-center rounded-xl px-5 font-semibold transition-[color,background-color,border-color,scale] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100'
 
 export function Button({
   children,
