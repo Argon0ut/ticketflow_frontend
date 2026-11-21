@@ -5,11 +5,7 @@ import { api } from '../api/client'
 import { useAuth } from '../auth/context'
 import { Button, ButtonLink, Card, ErrorBox, Field, Notice, Spinner } from '../components/ui'
 import { useI18n } from '../i18n/context'
-
-// Only same-site paths are accepted as a post-login destination.
-function safeNext(raw: string | null) {
-  return raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : '/'
-}
+import { safeNext } from '../lib/links'
 
 function AuthCard({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -169,6 +165,7 @@ export function VerifyEmailPage() {
     // The token is single-use: StrictMode must not send it twice.
     if (started.current) return
     started.current = true
+    window.history.replaceState(null, '', window.location.pathname)
     api.verifyEmail(token).then(
       () => {
         setState('ok')
@@ -235,6 +232,10 @@ export function ResetPasswordPage() {
   const { t } = useI18n()
   const [params] = useSearchParams()
   const token = params.get('token') ?? ''
+  useEffect(() => {
+    // Keep the single-use token out of the address bar and history.
+    window.history.replaceState(null, '', window.location.pathname)
+  }, [])
   const [password, setPassword] = useState('')
   const [done, setDone] = useState(false)
   const { error, busy, run } = useSubmit()
