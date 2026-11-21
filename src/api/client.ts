@@ -253,8 +253,8 @@ export const api = {
   refundEventOrder: (eventId: string, orderId: string, reason: string) =>
     request<Order>('POST', `/organizer/events/${enc(eventId)}/orders/${enc(orderId)}/refund`, { reason: reason || null }),
   paidSales: (eventId: string) => request<PaidSales>('GET', `/organizer/events/${enc(eventId)}/paid-sales`),
-  activatePaidSales: (eventId: string, outcome: SimulatedOutcome) =>
-    request<PaidSales>('POST', `/organizer/events/${enc(eventId)}/paid-sales/activate`, { accept_terms: true, outcome }),
+  activatePaidSales: (eventId: string, outcome: SimulatedOutcome, acceptTerms: boolean) =>
+    request<PaidSales>('POST', `/organizer/events/${enc(eventId)}/paid-sales/activate`, { accept_terms: acceptTerms, outcome }),
   staff: (eventId: string) => request<StaffAssignment[]>('GET', `/organizer/events/${enc(eventId)}/staff`),
   addStaff: (eventId: string, email: string, canUndo: boolean) =>
     request<StaffAssignment>('POST', `/organizer/events/${enc(eventId)}/staff`, { email, can_undo_check_in: canUndo }),

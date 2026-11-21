@@ -30,7 +30,7 @@ export function PaidSalesTab() {
     setBusy(true)
     setActionError(null)
     try {
-      setData(await api.activatePaidSales(event.id, outcome))
+      setData(await api.activatePaidSales(event.id, outcome, accepted))
       reloadEvent()
     } catch (e) {
       setActionError(e)
@@ -45,6 +45,7 @@ export function PaidSalesTab() {
   const editable = event.status !== 'cancelled' && event.phase !== 'completed'
   const fixLinks: Partial<Record<ChecklistItem, ReactNode>> = {
     paid_ticket_type: <Link to={`/organizer/events/${event.id}/tickets`}>{t('paid.addPaidType')}</Link>,
+    identity_verified: <Link to="/organizer/profile">{t('paid.openProfile')}</Link>,
     payout_account: <Link to="/organizer/profile">{t('paid.addPayout')}</Link>,
   }
 
