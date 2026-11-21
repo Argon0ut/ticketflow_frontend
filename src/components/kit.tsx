@@ -165,6 +165,12 @@ export function ConfirmDialog({
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // A failed attempt's message must not greet the next opening.
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) setError(null)
+  }
 
   useEffect(() => {
     const d = ref.current

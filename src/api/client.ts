@@ -138,10 +138,12 @@ function refresh(): Promise<boolean> {
     if (!refreshToken) return false
     // A network blip must not end the session; only a rejected refresh does.
     const res = await send('POST', '/auth/refresh', { refresh_token: refreshToken }, false)
-    if (!res.ok) {
+    // Only a rejected token ends the session; a 5xx (e.g. backend restarting) does not.
+    if (res.status === 400 || res.status === 401 || res.status === 403) {
       setTokens(null)
       return false
     }
+    if (!res.ok) throw new ApiError('server', `HTTP ${res.status}`, res.status)
     const session = (await res.json()) as Session
     setTokens({ access_token: session.access_token, refresh_token: session.refresh_token })
     return true

@@ -111,6 +111,7 @@ const ruBase = {
 
   'error.network': 'Нет связи с сервером.',
   'error.server': 'Что-то пошло не так. Попробуйте ещё раз.',
+  'error.pageLoad': 'Не удалось загрузить страницу. Обновите её — возможно, сайт обновился.',
   'error.unauthorized': 'Войдите снова.',
   'error.forbidden': 'Недостаточно прав.',
   'error.not_found': 'Не найдено.',
@@ -245,6 +246,7 @@ const kkBase: BaseDictionary = {
 
   'error.network': 'Сервермен байланыс жоқ.',
   'error.server': 'Қате орын алды. Қайталап көріңіз.',
+  'error.pageLoad': 'Бетті жүктеу мүмкін болмады. Бетті жаңартыңыз — сайт жаңартылған болуы мүмкін.',
   'error.unauthorized': 'Қайта кіріңіз.',
   'error.forbidden': 'Құқық жеткіліксіз.',
   'error.not_found': 'Табылмады.',
@@ -377,6 +379,7 @@ const enBase: BaseDictionary = {
 
   'error.network': 'No connection to the server.',
   'error.server': 'Something went wrong. Please try again.',
+  'error.pageLoad': 'This page could not be loaded. Reload it — the site may have been updated.',
   'error.unauthorized': 'Please sign in again.',
   'error.forbidden': 'You do not have permission.',
   'error.not_found': 'Not found.',

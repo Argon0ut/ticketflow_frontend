@@ -38,4 +38,11 @@ describe('api client errors', () => {
     await expect(api.me()).rejects.toBeDefined()
     expect(hasSession()).toBe(false)
   })
+
+  it('keeps the session when refresh gets a 5xx (backend restarting)', async () => {
+    setTokens({ access_token: 'a', refresh_token: 'r' })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(json(401, {})).mockResolvedValueOnce(json(502, {})))
+    await expect(api.me()).rejects.toBeDefined()
+    expect(hasSession()).toBe(true)
+  })
 })

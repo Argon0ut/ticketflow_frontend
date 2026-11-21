@@ -6,6 +6,7 @@ import './index.css'
 import { AuthProvider } from './auth/AuthProvider'
 import { Layout } from './components/Layout'
 import { RequireAuth } from './components/RequireAuth'
+import { RouteErrorBoundary } from './components/RouteErrorBoundary'
 import { Spinner } from './components/ui'
 import { RequireAdmin, RequireOrganizer } from './components/RequireRole'
 import { I18nProvider } from './i18n/I18nProvider'
@@ -60,6 +61,7 @@ createRoot(document.getElementById('root')!).render(
     <I18nProvider>
       <AuthProvider>
         <BrowserRouter>
+          <RouteErrorBoundary>
           <Suspense fallback={<Spinner />}>
             <Routes>
               <Route element={<Layout />}>
@@ -115,6 +117,7 @@ createRoot(document.getElementById('root')!).render(
               </Route>
             </Routes>
           </Suspense>
+          </RouteErrorBoundary>
         </BrowserRouter>
       </AuthProvider>
     </I18nProvider>
