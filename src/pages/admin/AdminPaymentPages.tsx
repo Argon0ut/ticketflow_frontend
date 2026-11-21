@@ -194,7 +194,7 @@ export function AdminPaymentsPage() {
   const exportCsv = async () => {
     setExportError(null)
     try {
-      downloadBlob(await api.adminExportBlob('payments'), 'biletflow-payments.csv')
+      await downloadBlob(await api.adminExportBlob('payments'), 'biletflow-payments.csv')
     } catch (e) {
       setExportError(e)
     }

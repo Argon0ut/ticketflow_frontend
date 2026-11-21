@@ -60,7 +60,7 @@ export function AdminOverviewPage() {
   const exportCsv = async (kind: 'events' | 'orders' | 'payments') => {
     setExportError(null)
     try {
-      downloadBlob(await api.adminExportBlob(kind), `biletflow-${kind}.csv`)
+      await downloadBlob(await api.adminExportBlob(kind), `biletflow-${kind}.csv`)
     } catch (e) {
       setExportError(e)
     }

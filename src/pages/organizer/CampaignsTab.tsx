@@ -7,6 +7,7 @@ import { useLoad } from '../../hooks/useLoad'
 import { useI18n } from '../../i18n/context'
 import type { MessageKey } from '../../i18n/dictionaries'
 import { optionalZonedToIso } from '../../lib/datetime'
+import { copyText } from '../../lib/nativeApp'
 import { firstOrderError } from '../../lib/validate'
 import { useManagedEvent } from './eventContext'
 
@@ -107,7 +108,7 @@ function CampaignCard({ campaign: c, onChange }: { campaign: Campaign; onChange:
               variant="secondary"
               className="min-h-8 px-3 text-sm"
               onClick={async () => {
-                await navigator.clipboard.writeText(c.link)
+                await copyText(c.link)
                 setCopied(true)
               }}
             >

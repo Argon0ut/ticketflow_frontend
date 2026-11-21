@@ -10,7 +10,7 @@ the backend's OpenAPI schema.
 | --- | --- |
 | this repo | Website |
 | [ticketflow_backend](https://github.com/Argon0ut/ticketflow_backend) | FastAPI API, emails, PDFs |
-| [ticketflow_mobile](https://github.com/Argon0ut/ticketflow_mobile) | Event Admin check-in app |
+| [ticketflow_mobile](https://github.com/Argon0ut/ticketflow_mobile) | Phone app: this website in a WebView, plus the Event Admin check-in app |
 
 ## Run
 
@@ -119,6 +119,7 @@ src/
   components/       layout, route and role guards, UI primitives (ui.tsx, kit.tsx)
   hooks/            data loading with stale-response protection and polling; debounce
   lib/datetime.ts   event time zone ↔ datetime-local conversion
+  lib/nativeApp.ts  inside the phone app: downloads and "Copy" go to the app (share sheet, clipboard)
   pages/            attendee screens; organizer/, support/, admin/
 ```
 

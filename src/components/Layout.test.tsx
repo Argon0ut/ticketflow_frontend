@@ -12,9 +12,13 @@ vi.mock('../auth/context', () => ({
 describe('Layout language switcher', () => {
   it('marks each language button with its lang and localises the group label', () => {
     renderWithProviders(<Layout />)
-    const group = screen.getByRole('group', { name: 'Language' })
-    const langs = Array.from(group.querySelectorAll('button')).map((b) => b.getAttribute('lang'))
-    expect(langs).toEqual(['kk', 'ru', 'en'])
+    // One switcher in the desktop header row, one in the phone menu.
+    const groups = screen.getAllByRole('group', { name: 'Language', hidden: true })
+    expect(groups).toHaveLength(2)
+    for (const group of groups) {
+      const langs = Array.from(group.querySelectorAll('button')).map((b) => b.getAttribute('lang'))
+      expect(langs).toEqual(['kk', 'ru', 'en'])
+    }
   })
 })
 
