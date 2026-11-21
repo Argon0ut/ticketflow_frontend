@@ -43,8 +43,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       errorText: (e) => {
         if (!(e instanceof ApiError)) return dict['error.server']
         const key = `error.${e.code}` as MessageKey
-        if (key in dict) return dict[key]
-        return e.message && !/^HTTP \d+$/.test(e.message) ? e.message : dict['error.server']
+        const detail = e.message && !/^HTTP \d+$/.test(e.message) ? e.message : null
+        // Validation errors keep the server's field details after the translated text.
+        if (key in dict) return e.code === 'validation_error' && detail ? `${dict[key]} ${detail}` : dict[key]
+        return detail ?? dict['error.server']
       },
       money: (amount, currency = 'KZT') =>
         new Intl.NumberFormat(tag, { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount),

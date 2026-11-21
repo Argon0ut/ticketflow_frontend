@@ -51,4 +51,9 @@ describe('ErrorBox', () => {
     renderWithProviders(<ErrorBox error={new ApiError('weird', 'HTTP 500', 500)} />)
     expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong')
   })
+
+  it('adds field details to a validation error', () => {
+    renderWithProviders(<ErrorBox error={new ApiError('validation_error', 'ends_at: must be after starts_at', 422)} />)
+    expect(screen.getByRole('alert')).toHaveTextContent('Please check the form. ends_at: must be after starts_at')
+  })
 })
