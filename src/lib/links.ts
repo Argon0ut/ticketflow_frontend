@@ -19,7 +19,9 @@ export function safeNext(raw: string | null, origin = window.location.origin): s
   }
   try {
     const u = new URL(raw, origin)
-    return u.origin === origin ? u.pathname + u.search + u.hash : '/'
+    const path = u.pathname + u.search + u.hash
+    // Dot-segments normalise `/.//host` to `//host`, which is protocol-relative.
+    return u.origin === origin && !path.startsWith('//') ? path : '/'
   } catch {
     return '/'
   }

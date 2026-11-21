@@ -18,7 +18,7 @@ export function CampaignsTab() {
   const { data, error, reload, setData } = useLoad(() => api.campaigns(event.id), event.id)
 
   const replace = (c: Campaign) => {
-    if (data) setData(data.map((x) => (x.id === c.id ? c : x)))
+    setData((d) => d.map((x) => (x.id === c.id ? c : x)))
   }
 
   if (error) return <ErrorBox error={error} onRetry={reload} />

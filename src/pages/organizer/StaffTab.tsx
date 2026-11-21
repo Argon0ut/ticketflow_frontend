@@ -40,7 +40,7 @@ export function StaffTab() {
   }
 
   const replace = (a: StaffAssignment) => {
-    if (data) setData(data.map((x) => (x.id === a.id ? a : x)))
+    setData((d) => d.map((x) => (x.id === a.id ? a : x)))
   }
 
   if (error) return <ErrorBox error={error} onRetry={reload} />

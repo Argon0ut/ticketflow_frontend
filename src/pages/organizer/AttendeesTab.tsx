@@ -124,7 +124,7 @@ export function OrdersTab() {
   )
 
   const replace = (o: Order) => {
-    if (data) setData({ ...data, items: data.items.map((x) => (x.id === o.id ? o : x)) })
+    setData((d) => ({ ...d, items: d.items.map((x) => (x.id === o.id ? o : x)) }))
   }
 
   return (

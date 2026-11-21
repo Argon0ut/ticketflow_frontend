@@ -76,4 +76,27 @@ describe('AdminUsersPage roles', () => {
     await waitFor(() => expect(box(row, 'Attendee')).toBeEnabled())
     expect(box(row, 'Organizer')).toBeChecked()
   })
+
+  it('keeps both rows right when two users change at once', async () => {
+    vi.mocked(api.adminUsers).mockResolvedValueOnce({
+      items: [mk('u2', 'Other User', ['attendee']), mk('u3', 'Third User', ['attendee'])],
+      total: 2,
+      limit: 25,
+      offset: 0,
+    })
+    const done: Record<string, (u: AdminUser) => void> = {}
+    vi.mocked(api.setRoles).mockImplementation((id) => new Promise<AdminUser>((r) => (done[id] = r)))
+    renderWithProviders(<AdminUsersPage />)
+    const x = await rowOf('Other User')
+    const y = await rowOf('Third User')
+    await userEvent.click(box(x, 'Organizer'))
+    await userEvent.click(box(y, 'Organizer'))
+    done.u2(mk('u2', 'Other User', ['attendee', 'organizer']))
+    await waitFor(() => expect(box(x, 'Attendee')).toBeEnabled())
+    expect(box(y, 'Attendee')).toBeDisabled()
+    done.u3(mk('u3', 'Third User', ['attendee', 'organizer']))
+    await waitFor(() => expect(box(y, 'Attendee')).toBeEnabled())
+    expect(box(x, 'Organizer')).toBeChecked()
+    expect(box(y, 'Organizer')).toBeChecked()
+  })
 })

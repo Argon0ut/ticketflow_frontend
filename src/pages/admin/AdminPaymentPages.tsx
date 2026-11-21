@@ -111,7 +111,7 @@ export function AdminPaidSalesPage() {
   )
 
   const replace = (a: AdminPaidSales, update: Partial<AdminPaidSales>) => {
-    if (data) setData({ ...data, items: data.items.map((x) => (x.event_id === a.event_id ? { ...x, ...update } : x)) })
+    setData((d) => ({ ...d, items: d.items.map((x) => (x.event_id === a.event_id ? { ...x, ...update } : x)) }))
   }
 
   return (

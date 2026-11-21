@@ -122,26 +122,33 @@ export function AdminUsersPage() {
   )
   const [actionError, setActionError] = useState<unknown>(null)
   const replace = (u: AdminUser) => {
-    if (data) setData({ ...data, items: data.items.map((x) => (x.id === u.id ? u : x)) })
+    setData((d) => ({ ...d, items: d.items.map((x) => (x.id === u.id ? u : x)) }))
   }
 
-  // One role change per user at a time; the next role set is built from the
-  // row the last response returned, never from a stale render.
-  const [pendingId, setPendingId] = useState<string | null>(null)
+  // One role change per user at a time (several users may be in flight); the
+  // next role set is built from the row the last response returned.
+  const [pending, setPending] = useState<ReadonlySet<string>>(new Set())
+  const setUserPending = (id: string, on: boolean) =>
+    setPending((p) => {
+      const next = new Set(p)
+      if (on) next.add(id)
+      else next.delete(id)
+      return next
+    })
   const [confirmRole, setConfirmRole] = useState<{ user: AdminUser; role: AssignableRole; on: boolean } | null>(null)
 
   const applyRole = async (userId: string, role: AssignableRole, on: boolean) => {
     const latest = data?.items.find((x) => x.id === userId)
     if (!latest) return
     setActionError(null)
-    setPendingId(userId)
+    setUserPending(userId, true)
     const current = latest.roles.filter((r): r is AssignableRole => (ROLES as string[]).includes(r))
     try {
       replace(await api.setRoles(userId, on ? [...current.filter((r) => r !== role), role] : current.filter((r) => r !== role)))
     } catch (e) {
       setActionError(e)
     } finally {
-      setPendingId(null)
+      setUserPending(userId, false)
     }
   }
 
@@ -199,7 +206,7 @@ export function AdminUsersPage() {
                       key={r}
                       label={t(`role.${r}`)}
                       checked={u.roles.includes(r)}
-                      disabled={pendingId === u.id || (r === 'platform_admin' && u.id === me?.id)}
+                      disabled={pending.has(u.id) || (r === 'platform_admin' && u.id === me?.id)}
                       title={r === 'platform_admin' && u.id === me?.id ? t('admin.cannotDemoteSelf') : undefined}
                       onChange={(v) => toggleRole(u, r, v)}
                     />
@@ -242,7 +249,7 @@ export function AdminEventsPage() {
     JSON.stringify([q, reported, suspended, offset]),
   )
   const replace = (e: AdminEvent) => {
-    if (data) setData({ ...data, items: data.items.map((x) => (x.id === e.id ? e : x)) })
+    setData((d) => ({ ...d, items: d.items.map((x) => (x.id === e.id ? e : x)) }))
   }
 
   return (
@@ -316,7 +323,7 @@ export function AdminReportsPage() {
   )
   const setReport = async (id: string, s: ReportStatus) => {
     const updated = await api.updateReport(id, s)
-    if (data) setData({ ...data, items: data.items.map((x) => (x.id === id ? updated : x)) })
+    setData((d) => ({ ...d, items: d.items.map((x) => (x.id === id ? updated : x)) }))
   }
 
   return (

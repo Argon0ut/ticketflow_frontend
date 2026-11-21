@@ -23,3 +23,12 @@ describe('safeNext', () => {
     expect(safeNext(raw)).toBe('/')
   })
 })
+
+describe('safeNext dot-segments', () => {
+  it.each(['/.//evil.example', '/..//evil.example', '/a/..//evil.example', '/%2e//evil.example'])(
+    'rejects %s, which normalises to a protocol-relative path',
+    (raw) => {
+      expect(safeNext(raw)).toBe('/')
+    },
+  )
+})

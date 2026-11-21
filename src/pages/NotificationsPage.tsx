@@ -26,7 +26,7 @@ export function NotificationsPage() {
     if (n.read_at || !data) return
     await api.markRead(n.id).catch(() => {})
     const now = nowIso()
-    setData({ ...data, unread: Math.max(0, data.unread - 1), items: data.items.map((x) => (x.id === n.id ? { ...x, read_at: now } : x)) })
+    setData((d) => ({ ...d, unread: Math.max(0, d.unread - 1), items: d.items.map((x) => (x.id === n.id ? { ...x, read_at: now } : x)) }))
   }
 
   return (
