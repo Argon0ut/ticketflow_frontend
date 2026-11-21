@@ -55,6 +55,7 @@ settings explicitly instead.
 npm run dev        # dev server with /api proxied to the backend
 npm run build      # typecheck + production build to dist/
 npm run lint       # oxlint
+npm test           # vitest (unit and page tests, API mocked)
 npm run gen:api    # regenerate src/api/schema.d.ts from the running backend
 ```
 

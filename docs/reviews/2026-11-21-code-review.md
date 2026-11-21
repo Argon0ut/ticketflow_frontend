@@ -131,3 +131,29 @@ Also Medium-grade but quick: single 459 kB bundle (lazy-load `organizer/*`, `adm
 3. `.dockerignore`, nginx headers, 422 parsing.
 4. Checkout polish (M5–M9), organizer validation/confirmations (M10–M13).
 5. Spec gaps: event preview, history entity, paid-sales identity item, admin escalated view; then bonus calendar export.
+
+---
+
+## Fix status (branch `fix/review-findings`, 2026-11-21)
+
+Plan: `docs/superpowers/plans/2026-11-21-review-fixes.md`. Scope agreed: High + Medium + tests. A whole-branch re-review found two gaps in the first pass (dot-segment redirect bypass; `setData` crossing keys); both are fixed in `42a1c2d`.
+
+| Finding | Status | Commit(s) |
+|---|---|---|
+| H1 stale record after URL change | Fixed | `0cece47`, `42a1c2d` |
+| H2 poll overwrites mutation | Fixed | `0cece47` |
+| H3 admin role changes | Fixed (confirm, self-demotion blocked, per-user serialisation). No audit reason — the API takes none. | `1155091`, `42a1c2d` |
+| H4 open redirect | Fixed (backslash and dot-segment forms) | `edd6d2a`, `42a1c2d` |
+| M1 tokens in localStorage | Partial — CSP added; moving the refresh token to an HttpOnly cookie needs backend work | `e590de0` |
+| M2 nginx headers / M3 .dockerignore | Fixed | `e590de0` |
+| M4 422 / untranslated errors | Fixed | `33cfa32`, `47ca6f9` |
+| M5–M9 attendee flow | Fixed | `a843603` |
+| M10–M13 organizer forms and actions | Fixed (M13 label: confirm the backend checklist item really means identity + payout) | `eae6ce9` |
+| M14 history entity, M15 assign/escalated view | Out of scope (spec features) | — |
+| M16 admin confirmations | Fixed | `1155091` |
+| M17 tests | Partial — 50 tests (hooks, redirect, client, dialogs, admin, attendee, organizer, layout). Not yet: checkout/payment approve-decline, QR, guards, token refresh success | `b4894a1` … |
+| Bundle / WCAG quick items | Fixed; failed lazy chunks show a reload prompt | `8e3f504`, `66b8af5` |
+
+Also fixed while there: refresh no longer logs out on network errors or 5xx; email tokens stripped from the URL; polling pauses in hidden tabs and stops on terminal orders.
+
+**Verified:** `npm test` (50), `npm run build`, `npm run lint`; Docker image built and run — security headers present on shell, routes, assets and `/api`; headless Chrome renders home, login, 404 and guarded routes with no CSP violations or uncaught errors. **Not verified:** end-to-end flows against the real backend (it was not available) — run the core flow (duplicate event, Campaign QR checkout, simulated payment, admin roles) before the demo.
