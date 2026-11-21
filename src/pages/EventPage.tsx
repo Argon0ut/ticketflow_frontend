@@ -21,7 +21,7 @@ export function EventPage() {
 
   if (error) return <ErrorBox error={error} onRetry={reload} />
   if (!event) return <Spinner />
-  return <EventView event={event} accessKey={accessKey} campaignToken={campaignToken} />
+  return <EventView key={`${event.id}:${campaignToken}`} event={event} accessKey={accessKey} campaignToken={campaignToken} />
 }
 
 function EventView({

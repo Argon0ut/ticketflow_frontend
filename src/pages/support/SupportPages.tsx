@@ -181,6 +181,10 @@ export function NewCasePage() {
 
 export function CasePage() {
   const { caseId = '' } = useParams()
+  return <CaseView key={caseId} caseId={caseId} />
+}
+
+function CaseView({ caseId }: { caseId: string }) {
   const { t, dateTime } = useI18n()
   const { user } = useAuth()
   const { data: c, error, reload, setData } = useLoad(() => api.supportCase(caseId), caseId, POLL_MS)

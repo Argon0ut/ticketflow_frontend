@@ -11,8 +11,20 @@ const POLL_MS = 5000
 
 export function OrderPage() {
   const { orderId = '' } = useParams()
+  return <OrderView key={orderId} orderId={orderId} />
+}
+
+function OrderView({ orderId }: { orderId: string }) {
   const { t, money } = useI18n()
-  const { data: order, error, reload, setData } = useLoad(() => api.myOrder(orderId), orderId, POLL_MS)
+  // Poll only while the order can still change; stop on cancelled/expired/refunded.
+  const [polling, setPolling] = useState(true)
+  const { data: order, error, reload, setData } = useLoad(
+    () => api.myOrder(orderId),
+    orderId,
+    polling ? POLL_MS : undefined,
+  )
+  const live = !order || order.status === 'pending_payment' || order.status === 'confirmed'
+  if (live !== polling) setPolling(live)
   const [actionError, setActionError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
 
