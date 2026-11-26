@@ -1,6 +1,7 @@
-// The BiletFlow mobile app shows this site in a WebView (ticketflow_mobile, src/web/). A WebView
-// cannot save blob downloads and has no async clipboard, so inside the app both go to the app
-// through the bridge react-native-webview injects. The app's src/web/bridge.ts reads these messages.
+// Earlier builds of the BiletFlow mobile app showed this site in a WebView; since ticketflow_mobile
+// PR #2 the app is native. A WebView cannot save blob downloads and has no async clipboard, so when
+// the site runs inside one, both go to the host app through the bridge react-native-webview injects.
+// Everywhere else these helpers fall back to the normal browser behaviour.
 type AppMessage =
   | { type: 'download'; filename: string; mimeType: string; base64: string }
   | { type: 'copy'; text: string }

@@ -107,14 +107,14 @@ Also Medium-grade but quick: single 459 kB bundle (lazy-load `organizer/*`, `adm
 | 4.3 | Ticket types, sale window, per-order limit, hide, counts | Done (M11) |
 | 4.3.1 | Assigned seating (bonus) | Not implemented |
 | 4.4 | Free registration | Done |
-| 4.5 | Paid-sales activation checklist, per event, admin suspend | Partial (M13) |
+| 4.5 | Paid-sales activation checklist, per event, admin suspend | Done (M13) |
 | 4.6 | Checkout, hold, server totals, simulated payment labelled | Done (H2, M8) |
 | 4.7 | Ticket QR, status, PDF | Done — PDF per order |
 | 4.8 | Staff assignment / undo permission (web side) | Done |
 | 4.9 | Orders, cancel free, full refunds | Done |
 | 4.10 | Notifications | Done (bell drift) |
 | 4.11 | Calendar export (bonus) | **Missing** |
-| 4.12 | Admin search, suspend, reports, activation, refunds/failures, fees, export | Done; disputes Missing (H3, M16) |
+| 4.12 | Admin search, suspend, reports, activation, refunds/failures, fees, export | Done (H3, M16). No disputes: the simulated provider has none, and SRS §8 leaves dispute workflows out of the MVP |
 | 4.13 | Support cases, context, categories, statuses, thread | Done; assign others / escalated view Partial (M15) |
 | 4.14 | Promo + Campaign QR, server validation, results | Done (M7, M8) |
 | 4.15 | Organizer analytics + filters | Done |
@@ -122,7 +122,7 @@ Also Medium-grade but quick: single 459 kB bundle (lazy-load `organizer/*`, `adm
 | 7 | kk/ru/en, KZT | Done |
 | 7 | WCAG 2.1 AA | Partial (titles, dialog name, contrast, focus) |
 | 8 | Docker deployment | Done (M3) |
-| 9 | Automated tests | **Missing** (M17) |
+| 9 | Automated tests | Partial (M17): 56 website tests, 99 backend API tests |
 
 ## Suggested fix order
 
@@ -148,10 +148,10 @@ Plan: `docs/superpowers/plans/2026-11-21-review-fixes.md`. Scope agreed: High + 
 | M2 nginx headers / M3 .dockerignore | Fixed | `e590de0` |
 | M4 422 / untranslated errors | Fixed | `33cfa32`, `47ca6f9` |
 | M5–M9 attendee flow | Fixed | `a843603` |
-| M10–M13 organizer forms and actions | Fixed (M13 label: confirm the backend checklist item really means identity + payout) | `eae6ce9` |
+| M10–M13 organizer forms and actions | Fixed. M13 label confirmed: the backend `identity_verified` item needs a verified organizer email and a verified payout account (`payments/service.py`, `_checklist`) | `eae6ce9` |
 | M14 history entity, M15 assign/escalated view | Out of scope (spec features) | — |
 | M16 admin confirmations | Fixed | `1155091` |
-| M17 tests | Partial — 50 tests (hooks, redirect, client, dialogs, admin, attendee, organizer, layout). Not yet: checkout/payment approve-decline, QR, guards, token refresh success | `b4894a1` … |
+| M17 tests | Partial — 56 tests (hooks, redirect, client, dialogs, admin, attendee, organizer, layout, simulated payment: approve, decline, server-side expiry, hold at 0:00, expired order, cancel). Not yet: guards, token refresh success | `b4894a1` …, `OrderPage.test.tsx` |
 | Bundle / WCAG quick items | Fixed; failed lazy chunks show a reload prompt | `8e3f504`, `66b8af5` |
 
 Also fixed while there: refresh no longer logs out on network errors or 5xx; email tokens stripped from the URL; polling pauses in hidden tabs and stops on terminal orders.
