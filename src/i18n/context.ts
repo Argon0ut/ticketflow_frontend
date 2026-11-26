@@ -13,6 +13,8 @@ export interface I18n {
   money: (amount: number, currency?: string) => string
   dateTime: (iso: string, timeZone: string) => string
   time: (iso: string, timeZone?: string) => string
+  /** Day of month and short month name, for date badges. */
+  dayMonth: (iso: string, timeZone: string) => { day: string; month: string }
 }
 
 export const I18nContext = createContext<I18n | null>(null)

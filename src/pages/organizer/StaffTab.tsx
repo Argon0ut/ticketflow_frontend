@@ -48,17 +48,17 @@ export function StaffTab() {
 
   return (
     <div className="space-y-5">
-      <p className="text-sm text-slate-600">{t('org.staff.intro')}</p>
+      <p className="text-sm text-stone-600">{t('org.staff.intro')}</p>
       {actionError !== null && <ErrorBox error={actionError} />}
       {data.length === 0 ? (
         <Empty>{t('org.staff.none')}</Empty>
       ) : (
-        <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">
           {data.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{a.full_name}</p>
-                <p className="text-sm text-slate-500">{a.email}</p>
+                <p className="text-sm text-stone-500">{a.email}</p>
               </div>
               <Checkbox
                 label={t('org.staff.canUndo')}
@@ -85,7 +85,7 @@ export function StaffTab() {
       )}
 
       <Card className="space-y-3">
-        <h2 className="font-bold">{t('org.staff.add')}</h2>
+        <h2 className="font-semibold">{t('org.staff.add')}</h2>
         <form onSubmit={add} className="space-y-3">
           <Field label={t('auth.email')} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} hint={t('org.staff.emailHint')} />
           <Checkbox label={t('org.staff.canUndo')} checked={canUndo} onChange={setCanUndo} />

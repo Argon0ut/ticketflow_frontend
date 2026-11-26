@@ -38,14 +38,14 @@ export function AttendeesTab() {
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-[1fr_180px_200px_auto] sm:items-end">
         <label className="block">
-          <span className="text-sm text-slate-600">{t('org.search')}</span>
+          <span className="text-sm text-stone-600">{t('org.search')}</span>
           <input
             type="search"
             onChange={(e) => {
               setQ(e.target.value)
               setOffset(0)
             }}
-            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+            className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2.5 focus:border-stone-900 focus-visible:ring-4 focus-visible:ring-stone-900/10 focus-visible:outline-none"
           />
         </label>
         <Select label={t('org.status')} value={status} onChange={(e) => (setStatus(e.target.value), setOffset(0))}>
@@ -78,9 +78,9 @@ export function AttendeesTab() {
         <Empty>{t('org.noAttendees')}</Empty>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-slate-500">
+              <thead className="bg-stone-50 text-left text-stone-500">
                 <tr>
                   <th className="px-4 py-2 font-medium">{t('ticket.attendee')}</th>
                   <th className="px-4 py-2 font-medium">{t('org.tab.tickets')}</th>
@@ -88,18 +88,18 @@ export function AttendeesTab() {
                   <th className="px-4 py-2 font-medium">{t('org.issued')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-stone-100">
                 {data.items.map((tk) => (
                   <tr key={tk.id}>
                     <td className="px-4 py-2">
                       <p className="font-medium">{tk.attendee_name}</p>
-                      <p className="text-xs text-slate-500">{tk.attendee_email}</p>
+                      <p className="text-xs text-stone-500">{tk.attendee_email}</p>
                     </td>
                     <td className="px-4 py-2">{tk.ticket_type_name}</td>
                     <td className="px-4 py-2">
                       <Badge tone={TICKET_TONE[tk.status]}>{t(`ticketStatus.${tk.status}`)}</Badge>
                     </td>
-                    <td className="px-4 py-2 text-slate-500">{dateTime(tk.issued_at, event.timezone)}</td>
+                    <td className="px-4 py-2 text-stone-500">{dateTime(tk.issued_at, event.timezone)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -131,14 +131,14 @@ export function OrdersTab() {
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-[1fr_200px] sm:items-end">
         <label className="block">
-          <span className="text-sm text-slate-600">{t('org.search')}</span>
+          <span className="text-sm text-stone-600">{t('org.search')}</span>
           <input
             type="search"
             onChange={(e) => {
               setQ(e.target.value)
               setOffset(0)
             }}
-            className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+            className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2.5 focus:border-stone-900 focus-visible:ring-4 focus-visible:ring-stone-900/10 focus-visible:outline-none"
           />
         </label>
         <Select label={t('org.status')} value={status} onChange={(e) => (setStatus(e.target.value), setOffset(0))}>
@@ -161,31 +161,31 @@ export function OrdersTab() {
         <>
           <ul className="space-y-3">
             {data.items.map((o) => (
-              <li key={o.id} className="rounded-2xl border border-slate-200 bg-white p-4">
+              <li key={o.id} className="rounded-2xl border border-stone-200 bg-white p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-semibold">
-                      {o.buyer_name} <span className="font-normal text-slate-500">· {o.buyer_email}</span>
+                      {o.buyer_name} <span className="font-normal text-stone-500">· {o.buyer_email}</span>
                     </p>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-stone-600">
                       {o.items.map((i) => `${i.ticket_type_name} × ${i.quantity}`).join(', ')}
                       {o.promo_code && ` · ${t('event.promo')}: ${o.promo_code}`}
                       {o.total > 0 && ` · ${money(o.total, o.currency)}`}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-stone-500">
                       {t('order.number', { id: o.id.slice(0, 8) })} · {dateTime(o.created_at, event.timezone)}
                     </p>
                     {o.payment?.status === 'succeeded' && (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-stone-500">
                         {t('pay.paid', { amount: money(o.payment.amount, o.payment.currency), reference: o.payment.reference })}
                       </p>
                     )}
                     {o.refund && (
-                      <p className="text-xs text-red-700">
+                      <p className="text-xs text-rose-700">
                         {t('pay.refundedBody', { amount: money(o.refund.amount, o.refund.currency), reference: o.refund.reference })}
                       </p>
                     )}
-                    {o.cancel_reason && <p className="text-xs text-red-700">{o.cancel_reason}</p>}
+                    {o.cancel_reason && <p className="text-xs text-rose-700">{o.cancel_reason}</p>}
                   </div>
                   <div className="flex items-center gap-2">
                     <OrderStatusBadge status={o.status} />

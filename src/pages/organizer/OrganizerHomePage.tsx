@@ -27,7 +27,7 @@ export function OrganizerHomePage() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageTitle title={t('org.title')} />
-        <h1 className="text-2xl font-bold">{t('org.title')}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{t('org.title')}</h1>
         <div className="flex gap-2">
           <ButtonLink to="/organizer/profile" variant="secondary">
             {t('org.profile.title')}
@@ -46,10 +46,10 @@ export function OrganizerHomePage() {
               setOffset(0)
             }}
             aria-pressed={phase === p}
-            className={`rounded-2xl border p-4 text-left transition ${phase === p ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white hover:border-indigo-300'}`}
+            className={`rounded-2xl border p-4 text-left transition ${phase === p ? 'border-stone-950 bg-stone-100' : 'border-stone-200 bg-white hover:border-stone-400'}`}
           >
-            <p className="text-sm text-slate-500">{t(`phase.${p}`)}</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums">{counts[p] ?? 0}</p>
+            <p className="text-sm text-stone-500">{t(`phase.${p}`)}</p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums">{counts[p] ?? 0}</p>
           </button>
         ))}
       </div>
@@ -76,13 +76,13 @@ export function OrganizerHomePage() {
         <Empty>{t('org.noEvents')}</Empty>
       ) : (
         <>
-          <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">
             {events.data.items.map((e) => (
               <li key={e.id}>
-                <Link to={`/organizer/events/${e.id}`} className="flex items-center gap-4 px-4 py-3 hover:bg-slate-50">
+                <Link to={`/organizer/events/${e.id}`} className="flex items-center gap-4 px-4 py-3 hover:bg-stone-50">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{e.title}</p>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-stone-500">
                       {dateTime(e.starts_at, e.timezone)} · {e.venue_city}
                     </p>
                   </div>

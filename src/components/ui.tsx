@@ -6,7 +6,8 @@ import { useI18n } from '../i18n/context'
 export function Spinner() {
   const { t } = useI18n()
   return (
-    <p className="py-16 text-center text-slate-500" role="status">
+    <p className="flex animate-appear items-center justify-center gap-2.5 py-16 text-sm text-stone-500" role="status">
+      <span aria-hidden className="size-4 animate-spin rounded-full border-2 border-stone-200 border-t-stone-900 motion-reduce:animate-none" />
       {t('common.loading')}
     </p>
   )
@@ -19,10 +20,10 @@ export function PageTitle({ title }: { title: string }) {
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const { t, errorText } = useI18n()
   return (
-    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+    <div role="alert" className="rounded-2xl bg-rose-50 px-4 py-3 text-rose-900 ring-1 ring-rose-200 ring-inset">
       {errorText(error)}
       {onRetry && (
-        <button type="button" onClick={onRetry} className="ml-3 font-semibold underline">
+        <button type="button" onClick={onRetry} className="ml-3 font-medium underline underline-offset-4">
           {t('common.retry')}
         </button>
       )}
@@ -32,23 +33,23 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
 
 export function Notice({ tone = 'info', children }: { tone?: 'info' | 'success' | 'warning'; children: ReactNode }) {
   const styles = {
-    info: 'border-sky-200 bg-sky-50 text-sky-900',
-    success: 'border-emerald-200 bg-emerald-50 text-emerald-900',
-    warning: 'border-amber-300 bg-amber-50 text-amber-900',
+    info: 'bg-stone-100 text-stone-700 ring-stone-200',
+    success: 'bg-emerald-50 text-emerald-900 ring-emerald-200',
+    warning: 'bg-amber-50 text-amber-900 ring-amber-200',
   }[tone]
-  return <div className={`rounded-xl border p-4 ${styles}`}>{children}</div>
+  return <div className={`rounded-2xl px-4 py-3 text-sm ring-1 ring-inset ${styles}`}>{children}</div>
 }
 
 type Variant = 'primary' | 'secondary' | 'danger'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-300',
-  secondary: 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 disabled:text-slate-400',
-  danger: 'border border-red-300 bg-white text-red-700 hover:bg-red-50 disabled:opacity-50',
+  primary: 'bg-stone-950 text-white hover:bg-stone-800 disabled:bg-stone-200 disabled:text-stone-400',
+  secondary: 'bg-white text-stone-900 shadow-xs ring-1 ring-stone-200 ring-inset hover:bg-stone-50 disabled:text-stone-400',
+  danger: 'bg-white text-rose-700 ring-1 ring-rose-200 ring-inset hover:bg-rose-50 disabled:opacity-50',
 }
-// Pressed buttons shrink a little so a tap always gets an answer.
+// Pill buttons, as on ElevenLabs. Pressed buttons shrink a little so a tap always gets an answer.
 const BASE =
-  'inline-flex min-h-12 items-center justify-center rounded-xl px-5 font-semibold transition-[color,background-color,border-color,scale] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100'
+  'inline-flex min-h-11 select-none items-center justify-center gap-2 rounded-full px-5 font-medium transition-[color,background-color,box-shadow,scale] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100'
 
 export function Button({
   children,
@@ -82,19 +83,24 @@ export function ButtonLink({
   )
 }
 
+/** Text inputs, selects and text areas share one look. */
+export const INPUT =
+  'w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 shadow-xs transition-[border-color,box-shadow] duration-150 ease-out placeholder:text-stone-400 focus:border-stone-900 focus-visible:ring-4 focus-visible:ring-stone-900/10 focus-visible:outline-none disabled:bg-stone-50 disabled:text-stone-500'
+
 export function Field({ label, hint, ...input }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
   return (
     <label className="block">
-      <span className="text-sm text-slate-600">{label}</span>
-      <input
-        {...input}
-        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
-      />
-      {hint && <span className="text-xs text-slate-500">{hint}</span>}
+      <span className="text-sm font-medium text-stone-700">{label}</span>
+      <input {...input} className={`mt-1.5 ${INPUT}`} />
+      {hint && <span className="mt-1 block text-xs text-stone-500">{hint}</span>}
     </label>
   )
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm ${className}`}>{children}</div>
+  return (
+    <div className={`rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.12)] ring-1 ring-stone-200/80 ${className}`}>
+      {children}
+    </div>
+  )
 }

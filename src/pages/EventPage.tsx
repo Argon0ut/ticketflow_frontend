@@ -3,8 +3,10 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 
 import { api, ApiError, type OrderIn, type OrderPreview, type Promo, type PublicEvent } from '../api/client'
 import { useAuth } from '../auth/context'
+import { Cover } from '../components/art'
+import { ArrowLeftIcon, CalendarIcon, PinIcon, UserIcon } from '../components/icons'
 import { ConfirmAction } from '../components/kit'
-import { Button, ButtonLink, Card, ErrorBox, Notice, PageTitle, Spinner } from '../components/ui'
+import { Button, ButtonLink, Card, ErrorBox, INPUT, Notice, PageTitle, Spinner } from '../components/ui'
 import { useLoad } from '../hooks/useLoad'
 import { useI18n } from '../i18n/context'
 
@@ -139,36 +141,45 @@ function EventView({
   const needsPayment = (shownPreview?.total ?? 0) > 0
 
   return (
-    <article className="grid gap-8 lg:grid-cols-[1fr_380px]">
-      <div>
-        <Link to="/" className="text-sm text-indigo-700 hover:underline">
-          ← {t('event.back')}
+    <article className="grid gap-x-10 gap-y-8 lg:grid-cols-[1fr_380px]">
+      <div className="lg:col-span-2">
+        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 transition-colors hover:text-stone-950">
+          <ArrowLeftIcon /> {t('event.back')}
         </Link>
-        {event.cover_image_url && (
-          <img src={event.cover_image_url} alt="" className="mt-4 aspect-[16/9] w-full rounded-2xl object-cover" />
-        )}
-        <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-indigo-600">
-          {t(`category.${event.category}`)}
-        </p>
+        <div className="mt-4 aspect-[16/9] animate-fade overflow-hidden rounded-[28px] bg-stone-100 sm:aspect-[21/8]">
+          <Cover event={event} orbClassName="w-[34%] sm:w-[22%]" />
+        </div>
+      </div>
+      <div className="animate-rise">
+        <p className="text-xs font-medium uppercase tracking-wider text-stone-500">{t(`category.${event.category}`)}</p>
         <PageTitle title={event.title} />
-        <h1 className="mt-1 text-3xl font-bold">{event.title}</h1>
+        <h1 className="mt-2 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">{event.title}</h1>
         {event.phase === 'active' && (
-          <p className="mt-2 inline-block rounded-full bg-emerald-100 px-3 py-1 text-sm font-semibold text-emerald-800">
-            ● {t('phase.active')}
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3 py-1 text-sm font-medium text-white">
+            <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-white" /> {t('phase.active')}
           </p>
         )}
-        <ul className="mt-4 space-y-1 text-slate-700">
-          <li>🗓 {dateTime(event.starts_at, event.timezone)}</li>
-          <li>
-            📍 {event.venue_name}, {event.venue_address}, {event.venue_city}
+        <ul className="mt-6 divide-y divide-stone-200 rounded-2xl bg-white ring-1 ring-stone-200">
+          <li className="flex items-center gap-3 px-4 py-3">
+            <CalendarIcon className="size-5 text-stone-400" />
+            {dateTime(event.starts_at, event.timezone)}
           </li>
-          <li className="text-sm text-slate-500">{t('event.organizer', { name: event.organizer.display_name })}</li>
+          <li className="flex items-center gap-3 px-4 py-3">
+            <PinIcon className="size-5 text-stone-400" />
+            <span>
+              {event.venue_name}, {event.venue_address}, {event.venue_city}
+            </span>
+          </li>
+          <li className="flex items-center gap-3 px-4 py-3 text-sm text-stone-600">
+            <UserIcon className="size-5 text-stone-400" />
+            {t('event.organizer', { name: event.organizer.display_name })}
+          </li>
         </ul>
-        <p className="mt-6 whitespace-pre-line leading-relaxed text-slate-700">{event.description}</p>
+        <p className="mt-8 max-w-prose whitespace-pre-line text-[17px] leading-relaxed text-stone-700">{event.description}</p>
         {event.refund_policy && (
-          <section className="mt-6">
-            <h2 className="font-bold">{t('event.refundPolicy')}</h2>
-            <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{event.refund_policy}</p>
+          <section className="mt-8 max-w-prose">
+            <h2 className="font-semibold">{t('event.refundPolicy')}</h2>
+            <p className="mt-1 whitespace-pre-line text-sm text-stone-600">{event.refund_policy}</p>
           </section>
         )}
         {user && (
@@ -200,8 +211,9 @@ function EventView({
         )}
       </div>
 
-      <Card className="h-fit space-y-5">
-        <h2 className="text-lg font-bold">{t('event.tickets')}</h2>
+      {/* On phones the ticket panel comes right after the title, on wide screens it sticks beside the text. */}
+      <Card className="order-first h-fit animate-rise space-y-5 rounded-3xl [animation-delay:60ms] lg:sticky lg:top-24 lg:order-none lg:p-6">
+        <h2 className="text-lg font-semibold tracking-tight">{t('event.tickets')}</h2>
         {event.phase === 'cancelled' ? (
           <Notice tone="warning">{t('event.cancelled')}</Notice>
         ) : (
@@ -216,16 +228,16 @@ function EventView({
             const disabled = closed || !tt.on_sale || tt.sold_out || (tt.price > 0 && !event.paid_sales_open)
             const set = (v: number) => setQty({ ...qty, [tt.id]: Math.max(0, Math.min(limit, v)) })
             return (
-              <li key={tt.id} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3">
+              <li key={tt.id} className="flex items-center gap-3 rounded-2xl p-3 ring-1 ring-stone-200 ring-inset">
                 <div className="mr-auto">
-                  <p className="font-semibold">{tt.name}</p>
-                  <p className="text-sm text-slate-600">
+                  <p className="font-medium">{tt.name}</p>
+                  <p className="text-sm text-stone-600">
                     {tt.price === 0 ? t('event.free') : money(tt.price, tt.currency)}
                     {' · '}
                     {tt.sold_out ? t('event.soldOut') : !tt.on_sale ? t('event.notOnSale') : t('event.left', { n: tt.available })}
                   </p>
-                  {tt.description && <p className="text-xs text-slate-500">{tt.description}</p>}
-                  <p className="text-xs text-slate-400">{t('event.max', { n: tt.max_per_order })}</p>
+                  {tt.description && <p className="text-xs text-stone-500">{tt.description}</p>}
+                  <p className="text-xs text-stone-400">{t('event.max', { n: tt.max_per_order })}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -233,7 +245,7 @@ function EventView({
                     disabled={disabled || n === 0}
                     onClick={() => set(n - 1)}
                     aria-label={`− ${tt.name}`}
-                    className="size-9 rounded-lg border border-slate-300 text-lg disabled:opacity-30"
+                    className="inline-flex size-9 items-center justify-center rounded-full bg-stone-100 text-lg transition-[background-color,scale] duration-150 ease-out hover:bg-stone-200 active:scale-[0.92] disabled:opacity-30 disabled:active:scale-100"
                   >
                     −
                   </button>
@@ -245,7 +257,7 @@ function EventView({
                     disabled={disabled || n >= limit}
                     onClick={() => set(n + 1)}
                     aria-label={`+ ${tt.name}`}
-                    className="size-9 rounded-lg border border-slate-300 text-lg disabled:opacity-30"
+                    className="inline-flex size-9 items-center justify-center rounded-full bg-stone-100 text-lg transition-[background-color,scale] duration-150 ease-out hover:bg-stone-200 active:scale-[0.92] disabled:opacity-30 disabled:active:scale-100"
                   >
                     +
                   </button>
@@ -275,7 +287,7 @@ function EventView({
                 onChange={(e) => setPromoInput(e.target.value)}
                 placeholder={t('event.promo')}
                 aria-label={t('event.promo')}
-                className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3 py-2.5 uppercase focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+                className={`min-w-0 flex-1 uppercase ${INPUT}`}
               />
               <Button type="submit" variant="secondary" disabled={!promoInput.trim()}>
                 {t('event.promoApply')}
@@ -286,9 +298,9 @@ function EventView({
         {promoError !== null && <ErrorBox error={promoError} />}
 
         {shownPreview && (
-          <dl className="space-y-1 border-t border-slate-200 pt-4 text-sm">
+          <dl className="space-y-1 border-t border-stone-200 pt-4 text-sm">
             <div className="flex justify-between">
-              <dt className="text-slate-600">{t('event.subtotal')}</dt>
+              <dt className="text-stone-600">{t('event.subtotal')}</dt>
               <dd className="tabular-nums">{money(shownPreview.subtotal, shownPreview.currency)}</dd>
             </div>
             {shownPreview.discount_total > 0 && (
@@ -297,7 +309,7 @@ function EventView({
                 <dd className="tabular-nums">−{money(shownPreview.discount_total, shownPreview.currency)}</dd>
               </div>
             )}
-            <div className="flex justify-between text-lg font-bold">
+            <div className="flex justify-between pt-1 text-lg font-semibold">
               <dt>{t('event.total')}</dt>
               <dd className="tabular-nums">{money(shownPreview.total, shownPreview.currency)}</dd>
             </div>
@@ -305,7 +317,7 @@ function EventView({
         )}
 
         {submitError !== null && <ErrorBox error={submitError} />}
-        <Button className="w-full" disabled={closed || count === 0 || submitting} onClick={submit}>
+        <Button className="min-h-12 w-full" disabled={closed || count === 0 || submitting} onClick={submit}>
           {count === 0
             ? t('event.pickTickets')
             : !user
@@ -315,7 +327,7 @@ function EventView({
                 : t('event.register')}
         </Button>
         {needsPayment && (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-stone-500">
             {t('event.holdNote')} {t('pay.demo')}
           </p>
         )}

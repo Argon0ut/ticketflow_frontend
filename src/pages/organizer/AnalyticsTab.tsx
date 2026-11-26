@@ -63,13 +63,13 @@ export function AnalyticsTab() {
             />
           </div>
 
-          <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-5">
-            <h2 className="font-bold">{t('org.salesOverTime')}</h2>
+          <section className="space-y-2 rounded-2xl border border-stone-200 bg-white p-5">
+            <h2 className="font-semibold">{t('org.salesOverTime')}</h2>
             <SalesChart points={data.sales_over_time} />
           </section>
 
           <section className="space-y-2">
-            <h2 className="font-bold">{t('org.byTicketType')}</h2>
+            <h2 className="font-semibold">{t('org.byTicketType')}</h2>
             <Table
               head={[t('org.tt.name'), t('org.tt.quantity'), t('org.tt.sold'), t('org.checkedIn'), t('org.revenue.gross')]}
               rows={data.by_ticket_type.map((r) => [r.name, r.quantity, r.sold, r.checked_in, money(r.revenue)])}
@@ -78,7 +78,7 @@ export function AnalyticsTab() {
 
           {data.campaigns.length > 0 && (
             <section className="space-y-2">
-              <h2 className="font-bold">{t('org.tab.campaigns')}</h2>
+              <h2 className="font-semibold">{t('org.tab.campaigns')}</h2>
               <Table
                 head={[t('org.promo.name'), t('event.promo'), t('org.promo.redemptions'), t('org.tt.sold'), t('org.revenue.net')]}
                 rows={data.campaigns.map((c) => [c.name, c.code, c.redemptions, c.tickets_sold, money(c.net_revenue)])}
@@ -87,7 +87,7 @@ export function AnalyticsTab() {
           )}
 
           <section className="space-y-2">
-            <h2 className="font-bold">{t('org.attendance')}</h2>
+            <h2 className="font-semibold">{t('org.attendance')}</h2>
             <div className="grid grid-cols-3 gap-3">
               <Stat label={t('org.checkedIn')} value={data.attendance.checked_in} />
               <Stat label={t('org.absent')} value={data.attendance.absent} />
@@ -102,9 +102,9 @@ export function AnalyticsTab() {
 
 function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+    <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
       <table className="w-full text-sm">
-        <thead className="bg-slate-50 text-left text-slate-500">
+        <thead className="bg-stone-50 text-left text-stone-500">
           <tr>
             {head.map((h, i) => (
               <th key={h} className={`px-4 py-2 font-medium ${i > 0 ? 'text-right' : ''}`}>
@@ -113,7 +113,7 @@ function Table({ head, rows }: { head: string[]; rows: (string | number)[][] }) 
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-stone-100">
           {rows.map((r, i) => (
             <tr key={i}>
               {r.map((c, j) => (
@@ -138,7 +138,7 @@ const GAP = 2 // surface gap between adjacent bars
 function SalesChart({ points }: { points: Analytics['sales_over_time'] }) {
   const { t, locale } = useI18n()
   const [hover, setHover] = useState<number | null>(null)
-  if (points.length === 0) return <p className="text-sm text-slate-500">{t('org.noSales')}</p>
+  if (points.length === 0) return <p className="text-sm text-stone-500">{t('org.noSales')}</p>
 
   const max = Math.max(1, ...points.map((p) => p.tickets))
   const day = (d: string) =>
@@ -147,7 +147,7 @@ function SalesChart({ points }: { points: Analytics['sales_over_time'] }) {
   return (
     <div className="space-y-2">
       {/* Bars keep a sensible width when there are only a few days. */}
-      <div className="flex items-end justify-center border-b border-slate-300" style={{ height: H, gap: GAP }} role="img" aria-label={t('org.salesOverTime')}>
+      <div className="flex items-end justify-center border-b border-stone-300" style={{ height: H, gap: GAP }} role="img" aria-label={t('org.salesOverTime')}>
         {points.map((p, i) => (
           <div
             key={p.date}
@@ -156,11 +156,11 @@ function SalesChart({ points }: { points: Analytics['sales_over_time'] }) {
             onMouseLeave={() => setHover(null)}
           >
             <div
-              className={`w-full rounded-t-[4px] ${hover === i ? 'bg-indigo-700' : 'bg-indigo-500'}`}
+              className={`w-full rounded-t-[4px] ${hover === i ? 'bg-stone-950' : 'bg-stone-950'}`}
               style={{ height: `${(p.tickets / max) * 100}%`, minHeight: p.tickets > 0 ? 2 : 0 }}
             />
             {hover === i && (
-              <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-3 py-2 text-xs text-white shadow">
+              <div className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 whitespace-nowrap rounded-lg bg-stone-900 px-3 py-2 text-xs text-white shadow">
                 <p className="font-semibold">{day(p.date)}</p>
                 <p>
                   {t('org.tt.sold')}: {p.tickets} · {t('org.tab.orders')}: {p.orders}
@@ -170,7 +170,7 @@ function SalesChart({ points }: { points: Analytics['sales_over_time'] }) {
           </div>
         ))}
       </div>
-      <div className="flex justify-between text-xs text-slate-500">
+      <div className="flex justify-between text-xs text-stone-500">
         <span>{day(points[0].date)}</span>
         <span>
           {t('org.peak')}: {max}
@@ -178,7 +178,7 @@ function SalesChart({ points }: { points: Analytics['sales_over_time'] }) {
         <span>{day(points[points.length - 1].date)}</span>
       </div>
       <details className="text-sm">
-        <summary className="cursor-pointer text-indigo-700">{t('org.showTable')}</summary>
+        <summary className="cursor-pointer text-stone-950">{t('org.showTable')}</summary>
         <Table head={[t('org.date'), t('org.tab.orders'), t('org.tt.sold')]} rows={points.map((p) => [day(p.date), p.orders, p.tickets])} />
       </details>
     </div>

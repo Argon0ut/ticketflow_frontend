@@ -61,6 +61,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         }).format(new Date(iso)),
       time: (iso, timeZone) =>
         new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit', timeZone }).format(new Date(iso)),
+      dayMonth: (iso, timeZone) => ({
+        day: new Intl.DateTimeFormat(tag, { day: 'numeric', timeZone }).format(new Date(iso)),
+        month: new Intl.DateTimeFormat(tag, { month: 'short', timeZone }).format(new Date(iso)).replace('.', ''),
+      }),
     }
   }, [locale])
 

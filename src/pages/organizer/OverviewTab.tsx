@@ -59,7 +59,7 @@ export function OverviewTab() {
       {error !== null && <ErrorBox error={error} />}
 
       <Card className="space-y-4">
-        <h2 className="font-bold">{t('org.actions')}</h2>
+        <h2 className="font-semibold">{t('org.actions')}</h2>
         <div className="flex flex-wrap gap-2">
           {event.status === 'draft' && (
             <Button disabled={busy} onClick={() => run(async () => setEvent(await api.publishEvent(event.id)))}>
@@ -92,13 +92,13 @@ export function OverviewTab() {
             />
           )}
         </div>
-        {event.status === 'draft' && <p className="text-sm text-slate-500">{t('org.publishHint')}</p>}
+        {event.status === 'draft' && <p className="text-sm text-stone-500">{t('org.publishHint')}</p>}
 
         {event.status === 'published' && (
           <div className="space-y-1">
-            <p className="text-sm text-slate-600">{t('org.shareLink')}</p>
+            <p className="text-sm text-stone-600">{t('org.shareLink')}</p>
             <div className="flex gap-2">
-              <input ref={shareRef} readOnly value={shareUrl} className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm" />
+              <input ref={shareRef} readOnly value={shareUrl} className="min-w-0 flex-1 rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm" />
               <Button
                 variant="secondary"
                 onClick={async () => {
@@ -120,13 +120,13 @@ export function OverviewTab() {
       </Card>
 
       <Card className="space-y-3">
-        <h2 className="font-bold">{t('org.cover')}</h2>
+        <h2 className="font-semibold">{t('org.cover')}</h2>
         {event.cover_image_url && (
           <img src={event.cover_image_url} alt="" className="aspect-[16/9] w-full max-w-md rounded-xl object-cover" />
         )}
         {editable && (
           <label className="block text-sm">
-            <span className="text-slate-600">{t('org.coverHint')}</span>
+            <span className="text-stone-600">{t('org.coverHint')}</span>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
@@ -145,7 +145,7 @@ export function OverviewTab() {
       {editable && (
         <Card className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold">{t('org.details')}</h2>
+            <h2 className="font-semibold">{t('org.details')}</h2>
             <Button variant="secondary" onClick={() => setEditing(!editing)}>
               {editing ? t('common.cancel') : t('common.edit')}
             </Button>

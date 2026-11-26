@@ -52,11 +52,11 @@ export function PaidSalesTab() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-lg font-bold">{t('org.tab.paidSales')}</h2>
+        <h2 className="text-lg font-semibold">{t('org.tab.paidSales')}</h2>
         <Badge tone={STATUS_TONE[data.status]}>{t(`paidStatus.${data.status}`)}</Badge>
       </div>
 
-      {data.status === 'not_activated' && <p className="text-slate-600">{t('paid.intro')}</p>}
+      {data.status === 'not_activated' && <p className="text-stone-600">{t('paid.intro')}</p>}
       {data.status === 'suspended' && (
         <Notice tone="warning">{t('paid.suspendedBody', { reason: data.suspended_reason ?? '' })}</Notice>
       )}
@@ -72,13 +72,13 @@ export function PaidSalesTab() {
         <ul className="space-y-2">
           {CHECKLIST.map((item) => (
             <li key={item} className="flex flex-wrap items-center gap-2">
-              <span className={`w-5 text-center font-bold ${checklist[item] ? 'text-emerald-600' : 'text-slate-400'}`}>
+              <span className={`w-5 text-center font-semibold ${checklist[item] ? 'text-emerald-600' : 'text-stone-400'}`}>
                 <span aria-hidden>{checklist[item] ? '✓' : '○'}</span>
                 <span className="sr-only">{checklist[item] ? t('paid.done') : t('paid.todo')}</span>
               </span>
-              <span className={checklist[item] ? '' : 'text-slate-600'}>{t(`paid.check.${item}`)}</span>
+              <span className={checklist[item] ? '' : 'text-stone-600'}>{t(`paid.check.${item}`)}</span>
               {!checklist[item] && fixLinks[item] && (
-                <span className="text-sm font-semibold text-indigo-700 hover:underline">{fixLinks[item]}</span>
+                <span className="text-sm font-semibold text-stone-950 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-950">{fixLinks[item]}</span>
               )}
             </li>
           ))}
@@ -101,7 +101,7 @@ export function PaidSalesTab() {
               </Button>
             )}
           </div>
-          {!event.refund_policy && <p className="text-sm text-slate-500">{t('paid.noRefundPolicy')}</p>}
+          {!event.refund_policy && <p className="text-sm text-stone-500">{t('paid.noRefundPolicy')}</p>}
         </Card>
       )}
     </div>

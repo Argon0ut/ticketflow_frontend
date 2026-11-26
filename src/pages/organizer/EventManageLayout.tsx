@@ -14,11 +14,11 @@ export function NewEventPage() {
   const navigate = useNavigate()
   return (
     <section className="mx-auto max-w-3xl space-y-4">
-      <Link to="/organizer" className="text-sm text-indigo-700 hover:underline">
+      <Link to="/organizer" className="text-sm text-stone-950 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-950">
         ← {t('org.title')}
       </Link>
-      <h1 className="text-2xl font-bold">{t('org.event.create')}</h1>
-      <p className="text-sm text-slate-600">{t('org.event.createHint')}</p>
+      <h1 className="text-3xl font-semibold tracking-tight">{t('org.event.create')}</h1>
+      <p className="text-sm text-stone-600">{t('org.event.createHint')}</p>
       <EventForm
         submitLabel={t('org.event.createSubmit')}
         onSubmit={async (body) => {
@@ -44,17 +44,17 @@ export function EventManageLayout() {
   return (
     <section className="space-y-5">
       <div>
-        <Link to="/organizer" className="text-sm text-indigo-700 hover:underline">
+        <Link to="/organizer" className="text-sm text-stone-950 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-950">
           ← {t('org.title')}
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold">{event.title}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">{event.title}</h1>
           <Badge tone={PHASE_TONE[event.phase]}>{t(`phase.${event.phase}`)}</Badge>
           {event.visibility !== 'public' && <Badge>{t(`visibility.${event.visibility}`)}</Badge>}
           {event.is_suspended && <Badge tone="danger">{t('org.suspended')}</Badge>}
           {event.paid_sales_status === 'suspended' && <Badge tone="danger">{t('admin.paidSales')}: {t('paidStatus.suspended')}</Badge>}
         </div>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-stone-500">
           {dateTime(event.starts_at, event.timezone)} · {event.venue_name}, {event.venue_city}
         </p>
       </div>

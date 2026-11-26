@@ -50,14 +50,14 @@ export function HistoryTab() {
         <Empty>{t('org.noHistory')}</Empty>
       ) : (
         <>
-          <ol className="space-y-2 border-l-2 border-slate-200 pl-4">
+          <ol className="space-y-2 border-l-2 border-stone-200 pl-4">
             {data.items.map((h) => (
               <li key={h.id} className="relative">
-                <span className="absolute -left-[1.4rem] top-1.5 size-2.5 rounded-full bg-indigo-500" aria-hidden />
+                <span className="absolute -left-[1.4rem] top-1.5 size-2.5 rounded-full bg-stone-950" aria-hidden />
                 <p className="text-sm">
                   <span className="font-semibold">{label(h.action)}</span> · {h.description}
                 </p>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-stone-500">
                   {dateTime(h.created_at, event.timezone)}
                   {h.actor_name && ` · ${h.actor_name}`}
                 </p>

@@ -3,17 +3,22 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 
 import { api } from '../api/client'
 import { useAuth } from '../auth/context'
+import { Orb } from '../components/art'
 import { Button, ButtonLink, Card, ErrorBox, Field, Notice, PageTitle, Spinner } from '../components/ui'
 import { useI18n } from '../i18n/context'
 import { safeNext } from '../lib/links'
 
 function AuthCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card className="mx-auto max-w-md space-y-4">
-      <PageTitle title={title} />
-      <h1 className="text-2xl font-bold">{title}</h1>
-      {children}
-    </Card>
+    <div className="relative isolate mx-auto max-w-md pt-4 sm:pt-10">
+      <Orb category="meetup" className="absolute -top-6 -right-10 -z-10 size-48 animate-float opacity-90 sm:-right-24" />
+      <Orb category="concert" className="absolute bottom-10 -left-16 -z-10 size-28 animate-float [animation-delay:-3s] sm:-left-24" />
+      <Card className="animate-pop space-y-5 rounded-3xl bg-white/85 p-6 backdrop-blur-xl sm:p-8">
+        <PageTitle title={title} />
+        <h1 className="text-3xl font-semibold tracking-[-0.03em]">{title}</h1>
+        {children}
+      </Card>
+    </div>
   )
 }
 
@@ -72,12 +77,12 @@ export function LoginPage() {
         </Button>
       </form>
       <div className="flex justify-between text-sm">
-        <Link to="/forgot-password" className="text-indigo-700 hover:underline">
+        <Link to="/forgot-password" className="text-stone-950 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-950">
           {t('auth.forgot')}
         </Link>
         <span>
           {t('auth.noAccount')}{' '}
-          <Link to={`/register?next=${encodeURIComponent(next)}`} className="font-semibold text-indigo-700 hover:underline">
+          <Link to={`/register?next=${encodeURIComponent(next)}`} className="font-semibold text-stone-950 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-950">
             {t('nav.register')}
           </Link>
         </span>
@@ -99,7 +104,7 @@ export function RegisterPage() {
   if (done) {
     return (
       <AuthCard title={t('auth.checkEmailTitle')}>
-        <p className="text-slate-700">{t('auth.checkEmailBody', { email: form.email })}</p>
+        <p className="text-stone-700">{t('auth.checkEmailBody', { email: form.email })}</p>
         {import.meta.env.DEV && <Notice>{t('auth.devMailpit')}</Notice>}
         <ButtonLink to={next} className="w-full">
           {next === '/' ? t('nav.events') : t('event.register')}
@@ -145,7 +150,7 @@ export function RegisterPage() {
       </form>
       <p className="text-sm">
         {t('auth.haveAccount')}{' '}
-        <Link to={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-indigo-700 hover:underline">
+        <Link to={`/login?next=${encodeURIComponent(next)}`} className="font-semibold text-stone-950 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-950">
           {t('nav.login')}
         </Link>
       </p>
@@ -186,7 +191,7 @@ export function VerifyEmailPage() {
       ) : (
         <ErrorBox error={state} />
       )}
-      <Link to="/" className="text-indigo-700 hover:underline">
+      <Link to="/" className="text-stone-950 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-950">
         {t('nav.events')}
       </Link>
     </AuthCard>
@@ -217,7 +222,7 @@ export function ForgotPasswordPage() {
           }}
           className="space-y-3"
         >
-          <p className="text-slate-600">{t('auth.forgotBody')}</p>
+          <p className="text-stone-600">{t('auth.forgotBody')}</p>
           <Field label={t('auth.email')} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           {error !== null && <ErrorBox error={error} />}
           <Button type="submit" className="w-full" disabled={busy}>

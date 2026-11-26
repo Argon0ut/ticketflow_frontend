@@ -87,9 +87,9 @@ function SettingsForm({ initial }: { initial: PlatformSettings }) {
           value={form.processing_fee}
           onChange={(e) => setForm({ ...form, processing_fee: e.target.value })}
         />
-        <p className="text-sm text-slate-500">{t('admin.settingsHint')}</p>
+        <p className="text-sm text-stone-500">{t('admin.settingsHint')}</p>
         {settings.updated_at && (
-          <p className="text-xs text-slate-500">{t('admin.updatedAt', { date: dateTime(settings.updated_at, TZ) })}</p>
+          <p className="text-xs text-stone-500">{t('admin.updatedAt', { date: dateTime(settings.updated_at, TZ) })}</p>
         )}
         {error !== null && <ErrorBox error={error} />}
         {saved && <Notice tone="success">{t('common.saved')}</Notice>}
@@ -134,7 +134,7 @@ export function AdminPaidSalesPage() {
         <Empty>{t('admin.noResults')}</Empty>
       ) : (
         <>
-          <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">
             {data.items.map((a) => (
               <li key={a.event_id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
@@ -144,12 +144,12 @@ export function AdminPaidSalesPage() {
                     </Link>{' '}
                     <Badge tone={PAID_TONE[a.status]}>{t(`paidStatus.${a.status}`)}</Badge>
                   </p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-stone-500">
                     {a.organizer_email} · {t('admin.fee')}: {money(a.fee_amount, a.currency)}
                     {a.fee_payment && ` · ${a.fee_payment.reference}`}
                     {a.activated_at && ` · ${dateTime(a.activated_at, TZ)}`}
                   </p>
-                  {a.suspended_reason && <p className="text-xs text-red-700">{a.suspended_reason}</p>}
+                  {a.suspended_reason && <p className="text-xs text-rose-700">{a.suspended_reason}</p>}
                 </div>
                 {a.status === 'active' && (
                   <ConfirmAction
@@ -234,9 +234,9 @@ export function AdminPaymentsPage() {
         <Empty>{t('admin.noResults')}</Empty>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-slate-500">
+              <thead className="bg-stone-50 text-left text-stone-500">
                 <tr>
                   <th className="px-4 py-2 font-medium">{t('org.date')}</th>
                   <th className="px-4 py-2 font-medium">{t('admin.kind')}</th>
@@ -247,18 +247,18 @@ export function AdminPaymentsPage() {
                   <th className="px-4 py-2 font-medium">{t('admin.reference')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-stone-100">
                 {data.items.map((p) => (
                   <tr key={p.id}>
-                    <td className="whitespace-nowrap px-4 py-2 text-slate-500">{dateTime(p.created_at, TZ)}</td>
+                    <td className="whitespace-nowrap px-4 py-2 text-stone-500">{dateTime(p.created_at, TZ)}</td>
                     <td className="px-4 py-2">{t(`paymentKind.${p.kind}`)}</td>
                     <td className="px-4 py-2">
                       <p>{p.event_title}</p>
-                      <p className="text-xs text-slate-500">{p.payer_email}</p>
+                      <p className="text-xs text-stone-500">{p.payer_email}</p>
                     </td>
                     <td className="px-4 py-2">
                       <Badge tone={PAYMENT_TONE[p.status]}>{t(`paymentStatus.${p.status}`)}</Badge>
-                      {p.failure_reason && <p className="text-xs text-red-700">{p.failure_reason}</p>}
+                      {p.failure_reason && <p className="text-xs text-rose-700">{p.failure_reason}</p>}
                     </td>
                     <td className="px-4 py-2 text-right tabular-nums">{money(p.amount, p.currency)}</td>
                     <td className="px-4 py-2 text-right tabular-nums">{money(p.processing_fee, p.currency)}</td>
@@ -285,7 +285,7 @@ export function AdminRefundsPage() {
   if (data.items.length === 0) return <Empty>{t('admin.noResults')}</Empty>
   return (
     <div className="space-y-4">
-      <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">
         {data.items.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
             <div className="min-w-0 flex-1">
@@ -295,10 +295,10 @@ export function AdminRefundsPage() {
                 </Link>{' '}
                 · {t('order.number', { id: r.order_id.slice(0, 8) })}
               </p>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-stone-500">
                 {dateTime(r.created_at, TZ)} · {t('admin.refundedBy', { email: r.refunded_by })} · <span className="font-mono text-xs">{r.reference}</span>
               </p>
-              {r.reason && <p className="text-xs text-slate-600">{r.reason}</p>}
+              {r.reason && <p className="text-xs text-stone-600">{r.reason}</p>}
             </div>
             <span className="font-semibold tabular-nums">{money(r.amount, r.currency)}</span>
           </li>

@@ -33,7 +33,7 @@ export function NotificationsPage() {
     <section className="mx-auto max-w-2xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageTitle title={t('notif.title')} />
-        <h1 className="text-2xl font-bold">{t('notif.title')}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{t('notif.title')}</h1>
         <div className="flex items-center gap-4">
           <Checkbox label={t('notif.unreadOnly')} checked={unreadOnly} onChange={(v) => (setUnreadOnly(v), setOffset(0))} />
           <Button variant="secondary" disabled={!data?.unread} onClick={async () => (await api.markAllRead(), reload())}>
@@ -49,26 +49,26 @@ export function NotificationsPage() {
         <Empty>{t('notif.none')}</Empty>
       ) : (
         <>
-          <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">
             {data.items.map((n) => {
               const body = (
                 <>
                   <p className={`${n.read_at ? '' : 'font-semibold'}`}>
-                    {!n.read_at && <span className="mr-2 inline-block size-2 rounded-full bg-indigo-600" aria-label={t('notif.unread')} />}
+                    {!n.read_at && <span className="mr-2 inline-block size-2 rounded-full bg-stone-950" aria-label={t('notif.unread')} />}
                     {n.title}
                   </p>
-                  <p className="text-sm text-slate-600">{n.body}</p>
-                  <p className="text-xs text-slate-400">{dateTime(n.created_at, 'Asia/Almaty')}</p>
+                  <p className="text-sm text-stone-600">{n.body}</p>
+                  <p className="text-xs text-stone-400">{dateTime(n.created_at, 'Asia/Almaty')}</p>
                 </>
               )
               return (
                 <li key={n.id}>
                   {n.link ? (
-                    <Link to={appPath(n.link)} onClick={() => markRead(n)} className="block px-4 py-3 hover:bg-slate-50">
+                    <Link to={appPath(n.link)} onClick={() => markRead(n)} className="block px-4 py-3 hover:bg-stone-50">
                       {body}
                     </Link>
                   ) : (
-                    <button type="button" onClick={() => markRead(n)} className="block w-full px-4 py-3 text-left hover:bg-slate-50">
+                    <button type="button" onClick={() => markRead(n)} className="block w-full px-4 py-3 text-left hover:bg-stone-50">
                       {body}
                     </button>
                   )}

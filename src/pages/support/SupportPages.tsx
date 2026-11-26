@@ -16,13 +16,13 @@ const POLL_MS = 10_000
 export function CaseList({ cases }: { cases: SupportCase[] }) {
   const { t, dateTime } = useI18n()
   return (
-    <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">
       {cases.map((c) => (
         <li key={c.id}>
-          <Link to={`/support/${c.id}`} className="flex flex-wrap items-center gap-3 px-4 py-3 hover:bg-slate-50">
+          <Link to={`/support/${c.id}`} className="flex flex-wrap items-center gap-3 px-4 py-3 hover:bg-stone-50">
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{c.subject}</p>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-stone-500">
                 {t(`caseCategory.${c.category}`)}
                 {c.event_title && ` · ${c.event_title}`} · {c.requester.full_name} · {dateTime(c.last_message_at, 'Asia/Almaty')}
               </p>
@@ -52,19 +52,19 @@ export function SupportListPage() {
     <section className="mx-auto max-w-3xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageTitle title={t('support.title')} />
-        <h1 className="text-2xl font-bold">{t('support.title')}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{t('support.title')}</h1>
         <ButtonLink to="/support/new">+ {t('support.new')}</ButtonLink>
       </div>
       <div className="flex flex-wrap items-end gap-3">
         {isStaff && (
-          <div className="flex rounded-xl border border-slate-300 p-1" role="group">
+          <div className="flex rounded-xl border border-stone-300 p-1" role="group">
             {(['mine', 'handling'] as const).map((s) => (
               <button
                 key={s}
                 type="button"
                 aria-pressed={scope === s}
                 onClick={() => (setScope(s), setOffset(0))}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${scope === s ? 'bg-indigo-600 text-white' : 'text-slate-600'}`}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${scope === s ? 'bg-stone-950 text-white' : 'text-stone-600'}`}
               >
                 {t(`support.scope.${s}`)}
               </button>
@@ -145,7 +145,7 @@ export function NewCasePage() {
   return (
     <Card className="mx-auto max-w-xl space-y-4">
       <PageTitle title={t('support.new')} />
-      <h1 className="text-2xl font-bold">{t('support.new')}</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">{t('support.new')}</h1>
       {hasContext && <Notice>{t('support.contextAttached')}</Notice>}
       {!hasContext && kind === 'attendee' && <Notice>{t('support.needContext')}</Notice>}
       <form onSubmit={submit} className="space-y-3">
@@ -230,15 +230,15 @@ function CaseView({ caseId }: { caseId: string }) {
 
   return (
     <section className="mx-auto max-w-3xl space-y-5">
-      <Link to="/support" className="text-sm text-indigo-700 hover:underline">
+      <Link to="/support" className="text-sm text-stone-950 underline decoration-stone-300 underline-offset-4 hover:decoration-stone-950">
         ← {t('support.title')}
       </Link>
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-bold">{c.subject}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{c.subject}</h1>
         <Badge tone={STATUS_TONE[c.status]}>{t(`caseStatus.${c.status}`)}</Badge>
         {c.escalated && <Badge tone="danger">{t('support.escalated')}</Badge>}
       </div>
-      <dl className="grid gap-1 text-sm text-slate-600 sm:grid-cols-2">
+      <dl className="grid gap-1 text-sm text-stone-600 sm:grid-cols-2">
         <div>
           {t('support.category')}: {t(`caseCategory.${c.category}`)}
         </div>
@@ -305,8 +305,8 @@ function CaseView({ caseId }: { caseId: string }) {
           const mine = m.author.id === user.id
           return (
             <li key={m.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${mine ? 'bg-indigo-600 text-white' : m.from_staff ? 'border border-sky-200 bg-sky-50' : 'border border-slate-200 bg-white'}`}>
-                <p className={`text-xs ${mine ? 'text-indigo-100' : 'text-slate-500'}`}>
+              <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${mine ? 'bg-stone-950 text-white' : m.from_staff ? 'border border-sky-200 bg-sky-50' : 'border border-stone-200 bg-white'}`}>
+                <p className={`text-xs ${mine ? 'text-stone-300' : 'text-stone-500'}`}>
                   {m.author.full_name}
                   {m.from_staff && ` · ${t('support.staff')}`} · {dateTime(m.created_at, 'Asia/Almaty')}
                 </p>

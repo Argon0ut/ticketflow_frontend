@@ -65,8 +65,8 @@ export function BecomeOrganizerPage() {
   const { reloadUser } = useAuth()
   return (
     <Card className="mx-auto max-w-xl space-y-4">
-      <h1 className="text-2xl font-bold">{t('org.become.title')}</h1>
-      <p className="text-slate-600">{t('org.become.body')}</p>
+      <h1 className="text-3xl font-semibold tracking-tight">{t('org.become.title')}</h1>
+      <p className="text-stone-600">{t('org.become.body')}</p>
       <ProfileForm initial={{}} onSaved={reloadUser} />
     </Card>
   )
@@ -84,7 +84,7 @@ export function OrganizerProfilePage() {
   return (
     <div className="mx-auto max-w-xl space-y-5">
       <Card className="space-y-4">
-        <h1 className="text-2xl font-bold">{t('org.profile.title')}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{t('org.profile.title')}</h1>
         <ProfileForm initial={data ?? {}} onSaved={async () => reload()} />
       </Card>
       <PayoutAccountCard />
@@ -125,17 +125,17 @@ function PayoutAccountCard() {
 
   return (
     <Card className="space-y-4">
-      <h2 className="text-lg font-bold">{t('payout.title')}</h2>
-      <p className="text-sm text-slate-600">{t('payout.intro')}</p>
+      <h2 className="text-lg font-semibold">{t('payout.title')}</h2>
+      <p className="text-sm text-stone-600">{t('payout.intro')}</p>
       {account && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          <dt className="text-slate-500">{t('payout.legalName')}</dt>
+          <dt className="text-stone-500">{t('payout.legalName')}</dt>
           <dd>{account.legal_name}</dd>
-          <dt className="text-slate-500">{t('payout.taxId')}</dt>
+          <dt className="text-stone-500">{t('payout.taxId')}</dt>
           <dd className="font-mono">{account.tax_id_masked}</dd>
-          <dt className="text-slate-500">{t('payout.bank')}</dt>
+          <dt className="text-stone-500">{t('payout.bank')}</dt>
           <dd>{account.bank_name}</dd>
-          <dt className="text-slate-500">{t('payout.iban')}</dt>
+          <dt className="text-stone-500">{t('payout.iban')}</dt>
           <dd className="font-mono">{account.iban_masked}</dd>
           {account.verified_at && (
             <dd className="col-span-2 text-emerald-700">✓ {t('payout.verified', { date: dateTime(account.verified_at, 'Asia/Almaty') })}</dd>

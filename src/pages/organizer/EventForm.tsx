@@ -147,7 +147,7 @@ export function EventForm({
           value={form.refund_policy}
           onChange={set('refund_policy')}
         />
-        <p className="text-xs text-slate-500">{t('org.event.refundPolicyHint')}</p>
+        <p className="text-xs text-stone-500">{t('org.event.refundPolicyHint')}</p>
       </div>
       {invalid && <Notice tone="warning">{t(invalid)}</Notice>}
       {error !== null && <ErrorBox error={error} />}

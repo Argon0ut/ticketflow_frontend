@@ -39,7 +39,7 @@ export function CampaignsTab() {
         </ul>
       )}
       <Card className="space-y-3">
-        <h2 className="font-bold">{t('org.promo.create')}</h2>
+        <h2 className="font-semibold">{t('org.promo.create')}</h2>
         <CampaignForm onCreated={(c) => setData([c, ...data])} />
       </Card>
     </div>
@@ -89,21 +89,21 @@ function CampaignCard({ campaign: c, onChange }: { campaign: Campaign; onChange:
         {qr ? (
           <img src={qr} alt={`QR ${c.code}`} className="size-36 shrink-0 rounded-lg border border-sky-200" />
         ) : (
-          <div className="size-36 shrink-0 animate-pulse rounded-lg bg-slate-100" aria-hidden />
+          <div className="size-36 shrink-0 animate-pulse rounded-lg bg-stone-100" aria-hidden />
         )}
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-semibold">{c.name}</p>
-            <code className="rounded bg-slate-100 px-2 py-0.5 text-sm font-bold">{c.code}</code>
+            <code className="rounded bg-stone-100 px-2 py-0.5 text-sm font-semibold">{c.code}</code>
             <Badge tone={c.is_active ? 'success' : 'neutral'}>{c.is_active ? t('org.promo.active') : t('org.promo.inactive')}</Badge>
           </div>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-stone-600">
             {t('event.discount')}: {discount}
             {c.max_redemptions !== null && ` · ${t('org.promo.limit')}: ${c.max_redemptions}`}
             {c.valid_until && ` · ${t('org.promo.until')} ${dateTime(c.valid_until, event.timezone)}`}
           </p>
           <div className="flex gap-2">
-            <input readOnly value={c.link} className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 px-2 py-1.5 text-xs" />
+            <input readOnly value={c.link} className="min-w-0 flex-1 rounded-lg border border-stone-300 bg-stone-50 px-2 py-1.5 text-xs" />
             <Button
               variant="secondary"
               className="min-h-8 px-3 text-sm"
@@ -146,9 +146,9 @@ function CampaignCard({ campaign: c, onChange }: { campaign: Campaign; onChange:
             ['org.revenue.net', money(s.net_revenue)],
           ] as const
         ).map(([label, value]) => (
-          <div key={label} className="rounded-lg bg-slate-50 p-2">
-            <dd className="font-bold tabular-nums">{value}</dd>
-            <dt className="text-xs text-slate-500">{t(label)}</dt>
+          <div key={label} className="rounded-lg bg-stone-50 p-2">
+            <dd className="font-semibold tabular-nums">{value}</dd>
+            <dt className="text-xs text-stone-500">{t(label)}</dt>
           </div>
         ))}
       </dl>
@@ -221,7 +221,7 @@ function CampaignForm({ onCreated }: { onCreated: (c: Campaign) => void }) {
       </div>
       {event.ticket_types.length > 1 && (
         <fieldset className="space-y-1">
-          <legend className="text-sm text-slate-600">{t('org.promo.appliesTo')}</legend>
+          <legend className="text-sm text-stone-600">{t('org.promo.appliesTo')}</legend>
           <div className="flex flex-wrap gap-4">
             {event.ticket_types.map((tt) => (
               <Checkbox

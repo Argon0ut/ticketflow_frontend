@@ -1,6 +1,149 @@
 @import 'tailwindcss';
+/* Inter with its optical-size axis: display cuts for headings, text cuts for body, Kazakh Cyrillic
+   included, and bundled so the site works offline. */
+@import '@fontsource-variable/inter/opsz.css';
 
-/* Phones, including the BiletFlow app's WebView: no grey flash on tap, and inputs at 16px
+/* The look: ink on warm paper (Tailwind's stone scale), black pill buttons, and colour only from
+   the grainy category orbs in components/art.tsx and the status tones. */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* Strong curves: ease-out for things that enter or answer a press, ease-in-out for things that
+     move on screen. They replace Tailwind's weaker defaults, so every ease-out and ease-in-out
+     utility uses them. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --animate-rise: rise 320ms var(--ease-out) both;
+  --animate-fade: fade 200ms var(--ease-out) both;
+  --animate-pop: pop 200ms var(--ease-out) both;
+  /* Loading states stay invisible for 300 ms, so a fast load never flashes them. */
+  --animate-appear: fade 200ms var(--ease-out) 300ms both;
+  /* A fast spinner makes the same wait feel shorter. */
+  --animate-spin: spin 600ms linear infinite;
+  --animate-float: float 7s ease-in-out infinite alternate;
+  /* A new ticket slides out of the printer once, right after payment. */
+  --animate-print: print 700ms var(--ease-in-out) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes float {
+    to {
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes print {
+    from {
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(-16px);
+    }
+  }
+}
+
+/* Reduced motion keeps the fades and drops the movement. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --animate-rise: fade 200ms var(--ease-out) both;
+    --animate-pop: fade 200ms var(--ease-out) both;
+    --animate-print: fade 300ms var(--ease-out) both;
+    --animate-float: none;
+  }
+}
+
+/* Hover motion only for a real mouse: touch screens fire hover on tap. */
+@custom-variant hover-fine {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+@custom-variant group-hover-fine {
+  @media (hover: hover) and (pointer: fine) {
+    &:is(:where(.group):hover *) {
+      @slot;
+    }
+  }
+}
+
+/* Film grain over the orbs, the way ElevenLabs textures its gradients. The element needs a
+   position (relative or absolute). */
+@utility grain {
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+    opacity: 0.55;
+    pointer-events: none;
+  }
+}
+
+/* Ticket-stub notches: half circles cut out of both edges along the tear line. notch-b cuts the
+   bottom corners of the upper part, notch-t the top corners of the lower part. */
+@utility notch-b {
+  mask:
+    radial-gradient(circle at 0 100%, #0000 10px, #000 10.5px) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 100%, #0000 10px, #000 10.5px) 100% 0 / 51% 100% no-repeat;
+}
+@utility notch-t {
+  mask:
+    radial-gradient(circle at 0 0, #0000 10px, #000 10.5px) 0 0 / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 0, #0000 10px, #000 10.5px) 100% 0 / 51% 100% no-repeat;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Decorative orbs may bleed past the edge without adding a sideways scroll. */
+  body {
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background-color: var(--color-stone-950);
+    color: var(--color-white);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-stone-950);
+    outline-offset: 2px;
+  }
+  /* Modals open with a short pop; they close at once. */
+  dialog[open] {
+    animation: var(--animate-pop);
+  }
+  dialog[open]::backdrop {
+    animation: var(--animate-fade);
+  }
+}
+
+/* Phones: no grey flash on tap, and inputs at 16px
    so iOS does not zoom the page when one is focused. Unlayered, so it beats text-sm. */
 html {
   -webkit-tap-highlight-color: transparent;

@@ -18,7 +18,7 @@ export function AdminLayout() {
   return (
     <section className="space-y-5">
       <PageTitle title={t('admin.title')} />
-      <h1 className="text-2xl font-bold">{t('admin.title')}</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">{t('admin.title')}</h1>
       <Tabs
         items={[
           { to: '/admin', label: t('admin.overview'), end: true },
@@ -47,7 +47,7 @@ export function SearchBox({ onChange }: { onChange: (v: string) => void }) {
       placeholder={t('org.search')}
       aria-label={t('org.search')}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none sm:max-w-sm"
+      className="w-full rounded-xl border border-stone-300 px-3 py-2.5 focus:border-stone-900 focus-visible:ring-4 focus-visible:ring-stone-900/10 focus-visible:outline-none sm:max-w-sm"
     />
   )
 }
@@ -189,7 +189,7 @@ export function AdminUsersPage() {
         <Empty>{t('admin.noResults')}</Empty>
       ) : (
         <>
-          <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">
             {data.items.map((u) => (
               <li key={u.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
@@ -197,8 +197,8 @@ export function AdminUsersPage() {
                     {u.full_name} {u.is_suspended && <Badge tone="danger">{t('admin.suspended')}</Badge>}
                     {!u.email_verified && <Badge>{t('admin.unverified')}</Badge>}
                   </p>
-                  <p className="text-sm text-slate-500">{u.email}</p>
-                  {u.suspended_reason && <p className="text-xs text-red-700">{u.suspended_reason}</p>}
+                  <p className="text-sm text-stone-500">{u.email}</p>
+                  {u.suspended_reason && <p className="text-xs text-rose-700">{u.suspended_reason}</p>}
                 </div>
                 <div className="flex flex-wrap gap-3">
                   {ROLES.map((r) => (
@@ -267,7 +267,7 @@ export function AdminEventsPage() {
         <Empty>{t('admin.noResults')}</Empty>
       ) : (
         <>
-          <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">
             {data.items.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
@@ -279,10 +279,10 @@ export function AdminEventsPage() {
                     {e.is_suspended && <Badge tone="danger">{t('admin.suspended')}</Badge>}{' '}
                     {e.open_reports > 0 && <Badge tone="warning">{t('admin.reportsCount', { n: e.open_reports })}</Badge>}
                   </p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-stone-500">
                     {dateTime(e.starts_at, e.timezone)} · {e.venue_city} · {e.organizer_email} · {t('org.registered')}: {e.registered}
                   </p>
-                  {e.suspended_reason && <p className="text-xs text-red-700">{e.suspended_reason}</p>}
+                  {e.suspended_reason && <p className="text-xs text-rose-700">{e.suspended_reason}</p>}
                 </div>
                 {e.is_suspended ? (
                   <ConfirmAction
@@ -348,7 +348,7 @@ export function AdminReportsPage() {
         <>
           <ul className="space-y-3">
             {data.items.map((r) => (
-              <li key={r.id} className="rounded-2xl border border-slate-200 bg-white p-4">
+              <li key={r.id} className="rounded-2xl border border-stone-200 bg-white p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">
@@ -357,8 +357,8 @@ export function AdminReportsPage() {
                       </Link>{' '}
                       <Badge tone={REPORT_TONE[r.status]}>{t(`reportStatus.${r.status}`)}</Badge>
                     </p>
-                    <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{r.reason}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="mt-1 whitespace-pre-line text-sm text-stone-700">{r.reason}</p>
+                    <p className="text-xs text-stone-500">
                       {r.reporter_email} · {dateTime(r.created_at, 'Asia/Almaty')}
                     </p>
                   </div>
@@ -408,14 +408,14 @@ export function AdminOrdersPage() {
         <Empty>{t('admin.noResults')}</Empty>
       ) : (
         <>
-          <ul className="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-stone-200 overflow-hidden rounded-2xl border border-stone-200 bg-white">
             {data.items.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">
                     {o.event.title} · {o.buyer_name}
                   </p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-stone-500">
                     {o.buyer_email} · {o.items.map((i) => `${i.ticket_type_name} × ${i.quantity}`).join(', ')} · {dateTime(o.created_at, 'Asia/Almaty')}
                   </p>
                 </div>
@@ -449,9 +449,9 @@ export function AdminCampaignsPage() {
         <Empty>{t('admin.noResults')}</Empty>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-2xl border border-stone-200 bg-white">
             <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-slate-500">
+              <thead className="bg-stone-50 text-left text-stone-500">
                 <tr>
                   <th className="px-4 py-2 font-medium">{t('event.promo')}</th>
                   <th className="px-4 py-2 font-medium">{t('support.event')}</th>
@@ -460,11 +460,11 @@ export function AdminCampaignsPage() {
                   <th className="px-4 py-2 text-right font-medium">{t('org.revenue.net')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-stone-100">
                 {data.items.map((c) => (
                   <tr key={c.id}>
                     <td className="px-4 py-2">
-                      <code className="font-bold">{c.code}</code> <span className="text-slate-500">{c.name}</span>{' '}
+                      <code className="font-semibold">{c.code}</code> <span className="text-stone-500">{c.name}</span>{' '}
                       {!c.is_active && <Badge>{t('org.promo.inactive')}</Badge>}
                     </td>
                     <td className="px-4 py-2">{c.event_title}</td>

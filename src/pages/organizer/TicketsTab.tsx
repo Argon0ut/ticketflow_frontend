@@ -168,9 +168,9 @@ export function TicketsTab() {
                         <p className="font-semibold">
                           {tt.name} {tt.is_hidden && <Badge>{t('org.tt.hiddenBadge')}</Badge>}
                         </p>
-                        <p className="text-sm text-slate-600">{tt.price === 0 ? t('event.free') : money(tt.price, tt.currency)}</p>
-                        {tt.description && <p className="text-sm text-slate-600">{tt.description}</p>}
-                        <p className="text-xs text-slate-500">{t('event.max', { n: tt.max_per_order })}</p>
+                        <p className="text-sm text-stone-600">{tt.price === 0 ? t('event.free') : money(tt.price, tt.currency)}</p>
+                        {tt.description && <p className="text-sm text-stone-600">{tt.description}</p>}
+                        <p className="text-xs text-stone-500">{t('event.max', { n: tt.max_per_order })}</p>
                       </div>
                       {editable && (
                         <div className="flex gap-2">
@@ -208,9 +208,9 @@ export function TicketsTab() {
                           ['ticket.refunded', tt.refunded],
                         ] as const
                       ).map(([label, value]) => (
-                        <div key={label} className="rounded-lg bg-slate-50 p-2">
-                          <dd className="font-bold tabular-nums">{value}</dd>
-                          <dt className="text-xs text-slate-500">{t(label)}</dt>
+                        <div key={label} className="rounded-lg bg-stone-50 p-2">
+                          <dd className="font-semibold tabular-nums">{value}</dd>
+                          <dt className="text-xs text-stone-500">{t(label)}</dt>
                         </div>
                       ))}
                     </dl>
@@ -224,7 +224,7 @@ export function TicketsTab() {
 
       {editable && (
         <Card className="space-y-3">
-          <h2 className="font-bold">{t('org.tt.add')}</h2>
+          <h2 className="font-semibold">{t('org.tt.add')}</h2>
           <TicketTypeForm
             onSubmit={async (body) => {
               await api.createTicketType(event.id, body)
